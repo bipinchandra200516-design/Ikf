@@ -440,7 +440,7 @@ app.post('/api/admin/import/preview', authenticateAdmin, uploadExcel.single('fil
 
     if (parsed.missingColumns.length > 0 && parsed.rows.length > 0) {
       // Check if critical columns are present
-      const criticalRequired = ['LOAN_PRODUCT', 'MAKE&VEHICLE_DESC', 'B>Prices', 'YOM'];
+      const criticalRequired = ['LOAN_PRODUCT', 'MAKE&VEHICLE_DESC', 'YOM'];
       const missingCritical = criticalRequired.filter(c => parsed.missingColumns.includes(c));
       if (missingCritical.length > 0) {
         return res.status(400).json({
@@ -500,10 +500,16 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
     const defaultPriceLabel = db.getSettings().default_price_label || 'Guide Price';
 
     validation.validRecords.forEach(({ record }) => {
-      // Match by source_loan_id or registration_number
+      // Match by source_loan_id (with or without LN- prefix) or registration_number
       let existingIndex = -1;
       if (record.source_loan_id) {
-        existingIndex = db.data.vehicles.findIndex(v => v.source_loan_id === record.source_loan_id);
+        const rawLoan = String(record.source_loan_id).trim();
+        const strippedLoan = rawLoan.replace(/^LN-/i, '');
+        existingIndex = db.data.vehicles.findIndex(v => {
+          if (!v.source_loan_id) return false;
+          const vLoan = String(v.source_loan_id).trim();
+          return vLoan === rawLoan || vLoan.replace(/^LN-/i, '') === strippedLoan;
+        });
       }
       if (existingIndex === -1 && record.registration_number) {
         existingIndex = db.data.vehicles.findIndex(v => v.registration_number === record.registration_number);
@@ -522,7 +528,10 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
           target.internal_customer_name = record.internal_customer_name || target.internal_customer_name;
           target.internal_aging_days = record.internal_aging_days !== undefined ? record.internal_aging_days : target.internal_aging_days;
           target.source_sale_status = record.source_sale_status || target.source_sale_status;
-          target.source_price = record.source_price || target.source_price;
+          if (record.source_price !== null && record.source_price !== undefined) {
+            target.source_price = record.source_price;
+            target.public_listing_price = record.source_price;
+          }
           target.vehicle_category = record.vehicle_category || target.vehicle_category;
           target.manufacturing_year = record.manufacturing_year || target.manufacturing_year;
           target.original_vehicle_description = record.original_vehicle_description || target.original_vehicle_description;
@@ -532,7 +541,7 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
           target.internal_chassis_number = record.internal_chassis_number || target.internal_chassis_number;
           target.internal_engine_number = record.internal_engine_number || target.internal_engine_number;
           target.internal_seized_on = record.internal_seized_on || target.internal_seized_on;
-          target.internal_yard_contact = record.internal_yard_contact || target.internal_yard_contact;
+          target.internal_yard_contact = record.internal_yard_contact || target.internal_yard_contact || '9848565877';
           target.yard_name = record.yard_name || target.yard_name;
           target.updated_at = new Date().toISOString();
 
@@ -562,15 +571,15 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
           model: record.model,
           variant: record.variant,
           source_price: record.source_price,
-          public_listing_price: record.source_price, // Initially mapped from B>Prices
-          public_price_label: defaultPriceLabel,
+          public_listing_price: record.source_price, // Initially mapped from B>Prices (0 if NA)
+          public_price_label: record.source_price === 0 ? 'Price' : defaultPriceLabel,
           branch_location: record.branch_location,
           yard_name: record.yard_name,
           internal_customer_name: record.internal_customer_name,
           internal_aging_days: record.internal_aging_days,
           internal_chassis_number: record.internal_chassis_number,
           internal_engine_number: record.internal_engine_number,
-          internal_yard_contact: record.internal_yard_contact,
+          internal_yard_contact: record.internal_yard_contact || '9848565877',
           source_sale_status: record.source_sale_status,
           internal_seized_on: record.internal_seized_on,
           publication_status: publicationStatus,

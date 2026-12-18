@@ -221,7 +221,14 @@ export function validateAndPreview(parsedData, existingVehicles, statusMappings)
     statusMap.set(m.source_value.toLowerCase().trim(), m);
   });
 
-  const existingLoanIds = new Set(existingVehicles.map(v => v.source_loan_id).filter(Boolean));
+  const existingLoanIds = new Set();
+  existingVehicles.forEach(v => {
+    if (v.source_loan_id) {
+      const s = String(v.source_loan_id).trim();
+      existingLoanIds.add(s);
+      existingLoanIds.add(s.replace(/^LN-/i, ''));
+    }
+  });
   const existingRegNos = new Set(existingVehicles.map(v => v.registration_number).filter(Boolean));
 
   const validRecords = [];
@@ -243,15 +250,15 @@ export function validateAndPreview(parsedData, existingVehicles, statusMappings)
     const loanId = String(row['LOAN_ID'] || '').trim();
     const customerName = String(row['CUSTOMER_NAME'] || '').trim();
     const agingDaysRaw = row['Aging_Days'];
-    const soldData = String(row['Sold Data'] || '').trim();
+    const soldData = String(row['Sold Data'] ?? row['Sold Data '] ?? '').trim();
     const rawPrice = row['B>Prices'];
     const rawCategory = row['LOAN_PRODUCT'];
     const vehicleNo = String(row['VehicleNo'] || '').trim();
     const rawYOM = row['YOM'];
-    const makeDesc = String(row['MAKE&VEHICLE_DESC'] || '').trim();
+    const makeDesc = String(row['MAKE&VEHICLE_DESC'] ?? row['VEHICLE_DESC'] ?? '').trim();
     const chasisNumber = String(row['CHASIS NUMBER'] || '').trim();
     const engineNumber = String(row['ENGINE_NUMBER'] || '').trim();
-    const rawPic = String(row['PIC'] || '').trim();
+    const rawPic = String(row['PIC'] ?? row['pic'] ?? '').trim();
     const seizedOnRaw = row['Seized On'];
     const yardContactNo = String(row['YardContactNo'] || '').trim();
     const yardName = String(row['Yard Name'] || '').trim();
@@ -285,18 +292,19 @@ export function validateAndPreview(parsedData, existingVehicles, statusMappings)
       errors.push('YOM (Manufacturing Year) is required');
     }
 
-    // 4. B>Prices validation
-    let sourcePrice = null;
-    if (rawPrice !== undefined && rawPrice !== null && rawPrice !== '') {
-      const cleanPrice = String(rawPrice).replace(/[^\d.-]/g, '');
+    // 4. B>Prices validation (allow NA / N/A / blank / - as 0)
+    let sourcePrice = 0;
+    const priceStr = rawPrice !== undefined && rawPrice !== null ? String(rawPrice).trim() : '';
+    if (priceStr === '' || /^(na|n\/a|nil|none|-)$/i.test(priceStr)) {
+      sourcePrice = 0;
+    } else {
+      const cleanPrice = priceStr.replace(/[^\d.-]/g, '');
       const parsedNum = parseFloat(cleanPrice);
       if (isNaN(parsedNum) || parsedNum < 0) {
         errors.push(`Invalid price format in B>Prices: "${rawPrice}"`);
       } else {
         sourcePrice = parsedNum;
       }
-    } else {
-      errors.push('B>Prices (Source Price) is required');
     }
 
     // 5. Aging Days
