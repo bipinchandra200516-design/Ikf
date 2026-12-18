@@ -218,7 +218,7 @@ export const executeSpreadsheetImport = async (
   file: File,
   mode: 'add_only' | 'update_and_add' | 'preview_only',
   autoPublish: boolean
-): Promise<{ success: boolean; summary: any }> => {
+): Promise<{ success: boolean; photoJobId?: string | null; summary: any }> => {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('mode', mode);
@@ -232,6 +232,29 @@ export const executeSpreadsheetImport = async (
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to execute import');
   return data;
+};
+
+export interface PhotoImportStatus {
+  jobId: string | null;
+  inProgress: boolean;
+  total: number;
+  completed: number;
+  succeeded: number;
+  failed: number;
+  pdfExtracted: number;
+  zipExtracted: number;
+  directDownloaded: number;
+  failures: { loanId: string; reason: string }[];
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+export const fetchPhotoImportStatus = async (): Promise<PhotoImportStatus> => {
+  const res = await fetch(`${API_BASE}/admin/import/photo-status`, {
+    headers: { ...authHeaders() }
+  });
+  if (!res.ok) throw new Error('Failed to fetch photo extraction status');
+  return res.json();
 };
 
 export const fetchImportHistory = async (): Promise<ImportRecord[]> => {

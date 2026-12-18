@@ -17,7 +17,7 @@ import {
   adminLogin, adminVerifyMe, removeToken, getToken, 
   fetchDashboardStats, fetchAdminVehicles, fetchAdminVehicleById, updateAdminVehicle, 
   createAdminVehicle, deleteAdminVehicle, uploadVehiclePhoto, deleteVehiclePhoto, setPrimaryVehiclePhoto, previewSpreadsheet, 
-  executeSpreadsheetImport, fetchImportHistory, fetchAdminEnquiries, 
+  executeSpreadsheetImport, fetchPhotoImportStatus, PhotoImportStatus, fetchImportHistory, fetchAdminEnquiries, 
   updateAdminEnquiry, fetchAdminSettings, updateAdminSettings, 
   fetchStatusMappings, updateStatusMappings,
   fetchArchiveRecords, downloadArchiveExcel, downloadLeadsExcel
@@ -137,6 +137,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [importLoading, setImportLoading] = useState(false);
   const [importResult, setImportResult] = useState<any>(null);
   const [importHistory, setImportHistory] = useState<ImportRecord[]>([]);
+  const [photoImportStatus, setPhotoImportStatus] = useState<PhotoImportStatus | null>(null);
 
   // Enquiries State
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -596,6 +597,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const handleExecuteImport = async () => {
     if (!importFile) return;
     setImportLoading(true);
+    setPhotoImportStatus(null);
 
     try {
       const res = await executeSpreadsheetImport(importFile, importMode, autoPublishApproved);
@@ -604,12 +606,34 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       loadStats();
       loadVehicles();
       loadImports();
+
+      if (res.summary?.photoJobsQueued > 0) {
+        try {
+          const initialStatus = await fetchPhotoImportStatus();
+          setPhotoImportStatus(initialStatus);
+        } catch {}
+      }
     } catch (err: any) {
       alert('Import failed: ' + err.message);
     } finally {
       setImportLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!photoImportStatus?.inProgress) return;
+    const timer = setInterval(async () => {
+      try {
+        const nextStatus = await fetchPhotoImportStatus();
+        setPhotoImportStatus(nextStatus);
+        if (!nextStatus.inProgress) {
+          loadStats();
+          loadVehicles();
+        }
+      } catch {}
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [photoImportStatus?.inProgress]);
 
   const handleUpdateEnquiry = async (enq: Enquiry, status: string, notes: string) => {
     try {
@@ -2392,6 +2416,41 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </div>
                 </div>
 
+                {photoImportStatus && photoImportStatus.total > 0 && (
+                  <div className={`max-w-lg mx-auto p-4 rounded-2xl border text-left text-xs ${
+                    photoImportStatus.inProgress
+                      ? 'bg-blue-50 border-blue-200 text-blue-900'
+                      : photoImportStatus.failed > 0
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  }`}>
+                    <div className="flex items-center justify-between font-bold mb-1">
+                      <span className="flex items-center space-x-2">
+                        {photoImportStatus.inProgress && <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" />}
+                        <span>
+                          {photoImportStatus.inProgress
+                            ? 'Extracting Vehicle Photos (ZIP / PDF / Images)...'
+                            : 'Background Photo Extraction Complete'}
+                        </span>
+                      </span>
+                      <span>{photoImportStatus.completed} / {photoImportStatus.total}</span>
+                    </div>
+                    <p className="text-[11px] opacity-85">
+                      Extracted: <strong>{photoImportStatus.succeeded}</strong> vehicles
+                      {photoImportStatus.pdfExtracted > 0 ? ` (${photoImportStatus.pdfExtracted} from PDF reports)` : ''}
+                      {photoImportStatus.zipExtracted > 0 ? ` (${photoImportStatus.zipExtracted} from ZIPs)` : ''}
+                      {photoImportStatus.failed > 0 ? ` • Failed: ${photoImportStatus.failed}` : ''}
+                    </p>
+                    {photoImportStatus.failures.length > 0 && !photoImportStatus.inProgress && (
+                      <div className="mt-2 max-h-24 overflow-y-auto space-y-1 text-[11px] text-amber-800">
+                        {photoImportStatus.failures.map((f, idx) => (
+                          <div key={idx}>• LOAN_ID {f.loanId}: {f.reason}</div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex justify-center space-x-3 pt-4">
                   <button
                     onClick={() => setActiveTab('inventory')}
@@ -2403,6 +2462,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     onClick={() => {
                       setImportFile(null);
                       setPreviewReport(null);
+                      setPhotoImportStatus(null);
                       setImportStep(1);
                     }}
                     className="px-5 py-3 bg-slate-100 text-slate-700 text-xs font-bold rounded-2xl hover:bg-slate-200 transition"

@@ -1970,7 +1970,7 @@
       "publication_status": "published",
       "availability_status": "available",
       "public_description": "Certified 2022 MARUTHI ERTIGA SMART HYBRID located at Dilsukhnagar branch / Shriram Automall Mahabubnagar Mahaboobnager. Verified chassis: MA3BNC32SNA430214.",
-      "primary_image_url": "",
+      "primary_image_url": "/uploads/vehicles/veh-367345/photo-1.jpg",
       "images": [],
       "created_at": "2026-12-18T06:55:12.444Z",
       "updated_at": "2026-12-18T07:48:12.444Z"
@@ -2934,7 +2934,7 @@
       "publication_status": "published",
       "availability_status": "available",
       "public_description": "Certified 2016 Ashok Leyland Dost LE located at Miryalaguda branch / SRI SAI SRINIVASA TRUCK YARD KODADA. Verified chassis: MB1AA22E1GRA34990.",
-      "primary_image_url": "",
+      "primary_image_url": "/uploads/vehicles/veh-329759/photo-1.jpg",
       "images": [],
       "created_at": "2026-12-18T07:06:13.291Z",
       "updated_at": "2026-12-18T07:49:13.291Z"
@@ -3416,7 +3416,7 @@
       "publication_status": "published",
       "availability_status": "available",
       "public_description": "Certified 2016 Swaraj 843 Agricultural Tractor located at Kodada branch / SRI SAI SRINIVASA TRUCK YARD. Verified chassis: WYTK79628121057.",
-      "primary_image_url": "",
+      "primary_image_url": "/uploads/vehicles/veh-325063/photo-1.jpg",
       "images": [],
       "created_at": "2026-12-18T07:11:29.342Z",
       "updated_at": "2026-12-18T07:49:29.342Z"
@@ -3565,7 +3565,7 @@
       "publication_status": "published",
       "availability_status": "available",
       "public_description": "Certified 2020 Ashok Leyland Dost LS located at Chanda Nagar branch / Shriram Automall Patancheru Hyderabad. Verified chassis: MB1AA22E5LRMH7274.",
-      "primary_image_url": "",
+      "primary_image_url": "/uploads/vehicles/veh-318056/photo-1.jpg",
       "images": [],
       "created_at": "2026-12-18T07:13:29.991Z",
       "updated_at": "2026-12-18T07:49:29.991Z"
@@ -6419,7 +6419,7 @@
       "publication_status": "published",
       "availability_status": "available",
       "public_description": "Certified 2014 Mahindra Bolero PICK UP located at Warangal branch / Shriram Yard Khammam Khammam. Verified chassis: MA1ZN2GHKE1L80859.",
-      "primary_image_url": "",
+      "primary_image_url": "/uploads/vehicles/veh-361317/photo-1.jpg",
       "images": [],
       "created_at": "2026-12-18T07:43:51.248Z",
       "updated_at": "2026-12-18T07:50:51.249Z"
@@ -13247,6 +13247,456 @@
       "display_order": 12,
       "source_url": "https://aiv4portal.autoinspekt.com/download/LeadImages/MzAyNzQ0ODQ1MA==",
       "created_at": "2026-12-18T07:50:51.256Z"
+    },
+    {
+      "id": "img-1797585393476-394",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-1.jpg",
+      "is_primary": 1,
+      "display_order": 1,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.476Z"
+    },
+    {
+      "id": "img-1797585393483-706",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-2.jpg",
+      "is_primary": 0,
+      "display_order": 2,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.483Z"
+    },
+    {
+      "id": "img-1797585393491-458",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-3.jpg",
+      "is_primary": 0,
+      "display_order": 3,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.491Z"
+    },
+    {
+      "id": "img-1797585393497-864",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-4.jpg",
+      "is_primary": 0,
+      "display_order": 4,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.497Z"
+    },
+    {
+      "id": "img-1797585393504-792",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-5.jpg",
+      "is_primary": 0,
+      "display_order": 5,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.504Z"
+    },
+    {
+      "id": "img-1797585393509-291",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-6.jpg",
+      "is_primary": 0,
+      "display_order": 6,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.509Z"
+    },
+    {
+      "id": "img-1797585393515-883",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-7.jpg",
+      "is_primary": 0,
+      "display_order": 7,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.515Z"
+    },
+    {
+      "id": "img-1797585393522-196",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-8.jpg",
+      "is_primary": 0,
+      "display_order": 8,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.522Z"
+    },
+    {
+      "id": "img-1797585393527-600",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-9.jpg",
+      "is_primary": 0,
+      "display_order": 9,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.527Z"
+    },
+    {
+      "id": "img-1797585393533-828",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-10.jpg",
+      "is_primary": 0,
+      "display_order": 10,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.533Z"
+    },
+    {
+      "id": "img-1797585393540-256",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-11.jpg",
+      "is_primary": 0,
+      "display_order": 11,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.540Z"
+    },
+    {
+      "id": "img-1797585393545-667",
+      "vehicle_id": "veh-367345",
+      "image_url": "/uploads/vehicles/veh-367345/photo-12.jpg",
+      "is_primary": 0,
+      "display_order": 12,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.546Z"
+    },
+    {
+      "id": "img-1797585393590-365",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-1.jpg",
+      "is_primary": 1,
+      "display_order": 1,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.590Z"
+    },
+    {
+      "id": "img-1797585393598-564",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-2.jpg",
+      "is_primary": 0,
+      "display_order": 2,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.598Z"
+    },
+    {
+      "id": "img-1797585393603-857",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-3.jpg",
+      "is_primary": 0,
+      "display_order": 3,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.603Z"
+    },
+    {
+      "id": "img-1797585393609-476",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-4.jpg",
+      "is_primary": 0,
+      "display_order": 4,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.609Z"
+    },
+    {
+      "id": "img-1797585393615-260",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-5.jpg",
+      "is_primary": 0,
+      "display_order": 5,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.615Z"
+    },
+    {
+      "id": "img-1797585393624-338",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-6.jpg",
+      "is_primary": 0,
+      "display_order": 6,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.624Z"
+    },
+    {
+      "id": "img-1797585393630-824",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-7.jpg",
+      "is_primary": 0,
+      "display_order": 7,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.630Z"
+    },
+    {
+      "id": "img-1797585393636-208",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-8.jpg",
+      "is_primary": 0,
+      "display_order": 8,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.636Z"
+    },
+    {
+      "id": "img-1797585393641-327",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-9.jpg",
+      "is_primary": 0,
+      "display_order": 9,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.641Z"
+    },
+    {
+      "id": "img-1797585393648-918",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-10.jpg",
+      "is_primary": 0,
+      "display_order": 10,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.648Z"
+    },
+    {
+      "id": "img-1797585393655-79",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-11.jpg",
+      "is_primary": 0,
+      "display_order": 11,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.655Z"
+    },
+    {
+      "id": "img-1797585393661-55",
+      "vehicle_id": "veh-329759",
+      "image_url": "/uploads/vehicles/veh-329759/photo-12.jpg",
+      "is_primary": 0,
+      "display_order": 12,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.661Z"
+    },
+    {
+      "id": "img-1797585393704-174",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-1.jpg",
+      "is_primary": 1,
+      "display_order": 1,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.704Z"
+    },
+    {
+      "id": "img-1797585393710-342",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-2.jpg",
+      "is_primary": 0,
+      "display_order": 2,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.710Z"
+    },
+    {
+      "id": "img-1797585393718-473",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-3.jpg",
+      "is_primary": 0,
+      "display_order": 3,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.718Z"
+    },
+    {
+      "id": "img-1797585393724-232",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-4.jpg",
+      "is_primary": 0,
+      "display_order": 4,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.724Z"
+    },
+    {
+      "id": "img-1797585393731-591",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-5.jpg",
+      "is_primary": 0,
+      "display_order": 5,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.731Z"
+    },
+    {
+      "id": "img-1797585393737-604",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-6.jpg",
+      "is_primary": 0,
+      "display_order": 6,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.737Z"
+    },
+    {
+      "id": "img-1797585393742-998",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-7.jpg",
+      "is_primary": 0,
+      "display_order": 7,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.742Z"
+    },
+    {
+      "id": "img-1797585393748-896",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-8.jpg",
+      "is_primary": 0,
+      "display_order": 8,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.748Z"
+    },
+    {
+      "id": "img-1797585393753-294",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-9.jpg",
+      "is_primary": 0,
+      "display_order": 9,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.753Z"
+    },
+    {
+      "id": "img-1797585393761-869",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-10.jpg",
+      "is_primary": 0,
+      "display_order": 10,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.761Z"
+    },
+    {
+      "id": "img-1797585393767-703",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-11.jpg",
+      "is_primary": 0,
+      "display_order": 11,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.767Z"
+    },
+    {
+      "id": "img-1797585393772-429",
+      "vehicle_id": "veh-325063",
+      "image_url": "/uploads/vehicles/veh-325063/photo-12.jpg",
+      "is_primary": 0,
+      "display_order": 12,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.772Z"
+    },
+    {
+      "id": "img-1797585393781-337",
+      "vehicle_id": "veh-318056",
+      "image_url": "/uploads/vehicles/veh-318056/photo-1.jpg",
+      "is_primary": 1,
+      "display_order": 1,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.781Z"
+    },
+    {
+      "id": "img-1797585393789-621",
+      "vehicle_id": "veh-318056",
+      "image_url": "/uploads/vehicles/veh-318056/photo-2.jpg",
+      "is_primary": 0,
+      "display_order": 2,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.789Z"
+    },
+    {
+      "id": "img-1797585393819-864",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-1.jpg",
+      "is_primary": 1,
+      "display_order": 1,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.819Z"
+    },
+    {
+      "id": "img-1797585393824-35",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-2.jpg",
+      "is_primary": 0,
+      "display_order": 2,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.824Z"
+    },
+    {
+      "id": "img-1797585393832-410",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-3.jpg",
+      "is_primary": 0,
+      "display_order": 3,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.832Z"
+    },
+    {
+      "id": "img-1797585393839-159",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-4.jpg",
+      "is_primary": 0,
+      "display_order": 4,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.839Z"
+    },
+    {
+      "id": "img-1797585393845-677",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-5.jpg",
+      "is_primary": 0,
+      "display_order": 5,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.845Z"
+    },
+    {
+      "id": "img-1797585393849-60",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-6.jpg",
+      "is_primary": 0,
+      "display_order": 6,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.849Z"
+    },
+    {
+      "id": "img-1797585393854-774",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-7.jpg",
+      "is_primary": 0,
+      "display_order": 7,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.854Z"
+    },
+    {
+      "id": "img-1797585393859-603",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-8.jpg",
+      "is_primary": 0,
+      "display_order": 8,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.859Z"
+    },
+    {
+      "id": "img-1797585393864-135",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-9.jpg",
+      "is_primary": 0,
+      "display_order": 9,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.864Z"
+    },
+    {
+      "id": "img-1797585393870-980",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-10.jpg",
+      "is_primary": 0,
+      "display_order": 10,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.870Z"
+    },
+    {
+      "id": "img-1797585393876-517",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-11.jpg",
+      "is_primary": 0,
+      "display_order": 11,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.876Z"
+    },
+    {
+      "id": "img-1797585393882-196",
+      "vehicle_id": "veh-361317",
+      "image_url": "/uploads/vehicles/veh-361317/photo-12.jpg",
+      "is_primary": 0,
+      "display_order": 12,
+      "source_url": "",
+      "created_at": "2026-12-18T09:16:33.882Z"
     }
   ],
   "import_history": [
@@ -13558,5 +14008,5 @@
       "admin_user": "admin@autohub.com"
     }
   ],
-  "db_version": 4
+  "db_version": 5
 }

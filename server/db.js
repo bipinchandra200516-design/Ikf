@@ -405,24 +405,41 @@ class AutoHubDatabase {
     }
   }
 
-  // Non-destructive cleanup & one-time v4 Dec 2026 inventory sync on live DB
+  // Non-destructive cleanup & versioned inventory sync on live DB
   normalizeStoredRecords() {
     let changed = false;
-    if (!this.data.db_version || this.data.db_version < 4) {
+    const needsV4 = !this.data.db_version || this.data.db_version < 4;
+    const needsV5 = !this.data.db_version || this.data.db_version < 5;
+
+    if (needsV4 || needsV5) {
       const bundledDbPath = path.join(__dirname, 'data', 'autohub_db.json');
       if (fs.existsSync(bundledDbPath)) {
         try {
           const bundledData = JSON.parse(fs.readFileSync(bundledDbPath, 'utf-8'));
-          this.data.vehicles = bundledData.vehicles || [];
-          this.data.vehicle_images = bundledData.vehicle_images || [];
-          if (Array.isArray(bundledData.import_history) && bundledData.import_history.length > 0) {
-            this.data.import_history = bundledData.import_history;
+          if (needsV4) {
+            this.data.vehicles = bundledData.vehicles || [];
+            this.data.vehicle_images = bundledData.vehicle_images || [];
+            if (Array.isArray(bundledData.import_history) && bundledData.import_history.length > 0) {
+              this.data.import_history = bundledData.import_history;
+            }
+            console.log('[AutoHub DB] Synced Dec 2026 vehicle inventory (v4) while preserving live enquiries & settings');
+          } else if (needsV5 && Array.isArray(bundledData.vehicle_images)) {
+            // Add newly extracted PDF vehicle photos for vehicles that currently have no images
+            const existingImgVehicles = new Set((this.data.vehicle_images || []).map(img => img.vehicle_id));
+            const currentVehicleIds = new Set((this.data.vehicles || []).map(v => v.id));
+            let addedImgs = 0;
+            for (const img of bundledData.vehicle_images) {
+              if (currentVehicleIds.has(img.vehicle_id) && !existingImgVehicles.has(img.vehicle_id)) {
+                this.data.vehicle_images.push(img);
+                addedImgs++;
+              }
+            }
+            console.log(`[AutoHub DB] Synced ${addedImgs} newly extracted vehicle photos (v5)`);
           }
-          this.data.db_version = 4;
+          this.data.db_version = 5;
           changed = true;
-          console.log('[AutoHub DB] Synced Dec 2026 vehicle inventory (v4) while preserving live enquiries & settings');
         } catch (err) {
-          console.error('[AutoHub DB] Failed to sync v4 inventory:', err);
+          console.error('[AutoHub DB] Failed to sync inventory:', err);
         }
       }
     }

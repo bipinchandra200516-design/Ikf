@@ -16,6 +16,7 @@ import {
   isSafeImageUrl,
   REQUIRED_COLUMNS
 } from './excel_importer.js';
+import { downloadAndAttachVehicleImages } from './photo_extractor.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -496,6 +497,43 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
     let updatedCount = 0;
     let skippedCount = 0;
     let failedCount = validation.invalidRecords.length;
+    const photoTasks = [];
+
+    const tryAttachExistingLocalFolder = (vehicleId, loanId) => {
+      const safeLoan = String(loanId || '').replace(/[^a-zA-Z0-9_-]/g, '').trim();
+      const candidates = [
+        safeLoan ? `veh-${safeLoan}` : null,
+        vehicleId
+      ].filter(Boolean);
+
+      for (const folder of candidates) {
+        const dirPath = path.join(UPLOADS_DIR, 'vehicles', folder);
+        if (!fs.existsSync(dirPath)) continue;
+        const files = fs
+          .readdirSync(dirPath)
+          .filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f))
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+          .slice(0, 12);
+        if (files.length > 0) {
+          db.data.vehicle_images = db.data.vehicle_images.filter(img => img.vehicle_id !== vehicleId);
+          files.forEach((file, idx) => {
+            db.addVehicleImage(vehicleId, `/uploads/vehicles/${folder}/${file}`, idx === 0);
+          });
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const queueVehiclePhoto = (vehicleId, loanId, picUrl) => {
+      if (!picUrl || !isSafeImageUrl(picUrl)) return;
+      const hasLocalImg = db.data.vehicle_images.some(
+        img => img.vehicle_id === vehicleId && String(img.image_url || '').startsWith('/uploads/')
+      );
+      if (hasLocalImg) return;
+      if (tryAttachExistingLocalFolder(vehicleId, loanId)) return;
+      photoTasks.push({ vehicleId, loanId, sourceUrl: picUrl });
+    };
 
     const defaultPriceLabel = db.getSettings().default_price_label || 'Guide Price';
 
@@ -545,19 +583,16 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
           target.yard_name = record.yard_name || target.yard_name;
           target.updated_at = new Date().toISOString();
 
-          // If photo URL provided and not yet attached
-          if (record.source_image_url && isSafeImageUrl(record.source_image_url)) {
-            const hasExistingImg = db.data.vehicle_images.some(img => img.vehicle_id === target.id);
-            if (!hasExistingImg) {
-              db.addVehicleImage(target.id, record.source_image_url, true);
-            }
-          }
+          queueVehiclePhoto(target.id, record.source_loan_id || target.source_loan_id, record.source_image_url);
 
           updatedCount++;
         }
       } else {
         // New vehicle record
-        const vehicleId = `veh-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+        const safeLoan = String(record.source_loan_id || '').replace(/[^a-zA-Z0-9_-]/g, '').trim();
+        const vehicleId = safeLoan
+          ? (db.data.vehicles.some(v => v.id === `veh-${safeLoan}`) ? `veh-${Date.now()}-${Math.floor(Math.random() * 10000)}` : `veh-${safeLoan}`)
+          : `veh-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
         const newVehicle = {
           id: vehicleId,
           source_system: 'EXCEL_IMPORT',
@@ -591,16 +626,16 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
 
         db.data.vehicles.push(newVehicle);
 
-        // Attach primary photo if valid URL provided
-        if (record.source_image_url && isSafeImageUrl(record.source_image_url)) {
-          db.addVehicleImage(vehicleId, record.source_image_url, true);
-        }
+        queueVehiclePhoto(vehicleId, record.source_loan_id, record.source_image_url);
 
         addedCount++;
       }
     });
 
     db.save();
+
+    // Launch background photo extraction (ZIP archives, PDF reports, direct images)
+    const photoJobId = startPhotoImportJob(photoTasks);
 
     // Record import history
     const importAudit = {
@@ -618,7 +653,8 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
         mode,
         autoPublishApproved,
         categoriesDetected: validation.categoriesDetected,
-        invalidErrorsCount: validation.invalidRecords.length
+        invalidErrorsCount: validation.invalidRecords.length,
+        photoJobsQueued: photoTasks.length
       }
     };
 
@@ -627,18 +663,111 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
     res.json({
       success: true,
       importId: importAudit.id,
+      photoJobId,
       summary: {
         totalRows: parsed.rows.length,
         added: addedCount,
         updated: updatedCount,
         skipped: skippedCount,
-        failed: failedCount
+        failed: failedCount,
+        photoJobsQueued: photoTasks.length
       }
     });
   } catch (err) {
     console.error('Import execution error:', err);
     res.status(500).json({ error: 'Failed to process import transaction: ' + err.message });
   }
+});
+
+// Background Photo Extraction Job Tracker (ZIP / PDF / Direct Images from Excel PIC column)
+let activePhotoImportJob = {
+  jobId: null,
+  inProgress: false,
+  total: 0,
+  completed: 0,
+  succeeded: 0,
+  failed: 0,
+  pdfExtracted: 0,
+  zipExtracted: 0,
+  directDownloaded: 0,
+  failures: [],
+  startedAt: null,
+  finishedAt: null
+};
+
+function startPhotoImportJob(tasks) {
+  if (!tasks || tasks.length === 0) {
+    return null;
+  }
+
+  const jobId = `photojob-${Date.now()}`;
+  activePhotoImportJob = {
+    jobId,
+    inProgress: true,
+    total: tasks.length,
+    completed: 0,
+    succeeded: 0,
+    failed: 0,
+    pdfExtracted: 0,
+    zipExtracted: 0,
+    directDownloaded: 0,
+    failures: [],
+    startedAt: new Date().toISOString(),
+    finishedAt: null
+  };
+
+  const CONCURRENCY = 3;
+  let nextIdx = 0;
+
+  const runWorker = async () => {
+    while (nextIdx < tasks.length) {
+      const idx = nextIdx++;
+      const task = tasks[idx];
+      try {
+        const result = await downloadAndAttachVehicleImages({
+          db,
+          uploadsDir: UPLOADS_DIR,
+          vehicleId: task.vehicleId,
+          loanId: task.loanId,
+          sourceUrl: task.sourceUrl,
+          maxPhotos: 12
+        });
+        activePhotoImportJob.succeeded++;
+        if (result.sourceType === 'pdf') activePhotoImportJob.pdfExtracted++;
+        else if (result.sourceType === 'zip') activePhotoImportJob.zipExtracted++;
+        else activePhotoImportJob.directDownloaded++;
+      } catch (err) {
+        activePhotoImportJob.failed++;
+        activePhotoImportJob.failures.push({
+          loanId: task.loanId || task.vehicleId,
+          reason: err.message || 'Download failed'
+        });
+      } finally {
+        activePhotoImportJob.completed++;
+      }
+    }
+  };
+
+  Promise.all(Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => runWorker()))
+    .then(() => {
+      activePhotoImportJob.inProgress = false;
+      activePhotoImportJob.finishedAt = new Date().toISOString();
+      console.log(
+        `[AutoHub Photo Import] Job ${jobId} finished: ${activePhotoImportJob.succeeded}/${activePhotoImportJob.total} extracted ` +
+        `(PDF: ${activePhotoImportJob.pdfExtracted}, ZIP: ${activePhotoImportJob.zipExtracted}, Direct: ${activePhotoImportJob.directDownloaded}, Failed: ${activePhotoImportJob.failed})`
+      );
+    })
+    .catch((err) => {
+      activePhotoImportJob.inProgress = false;
+      activePhotoImportJob.finishedAt = new Date().toISOString();
+      console.error(`[AutoHub Photo Import] Job ${jobId} error:`, err);
+    });
+
+  return jobId;
+}
+
+app.get('/api/admin/import/photo-status', authenticateAdmin, (req, res) => {
+  res.json(activePhotoImportJob);
 });
 
 // Import history
