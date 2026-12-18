@@ -83,7 +83,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     public_price_label: 'Price',
     branch_location: '',
     yard_name: '',
-    internal_yard_contact: '7673982156',
+    internal_yard_contact: '9848565877',
     source_loan_id: '',
     internal_customer_name: '',
     internal_chassis_number: '',

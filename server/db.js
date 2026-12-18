@@ -49,8 +49,8 @@ if (PERSISTENT_ROOT) {
 const DEFAULT_SETTINGS = {
   brand_name: 'AutoHub',
   tagline: 'AutoHub — Multi-Category Vehicle Marketplace',
-  phone: '7673982156',
-  whatsapp_number: '917673982156',
+  phone: '9848565877',
+  whatsapp_number: '919848565877',
   email: 'contact@autohub.com',
   address: 'AutoHub Pan-India Yard & Branch Network',
   default_price_label: 'Price',
@@ -431,11 +431,29 @@ class AutoHubDatabase {
     }
   }
 
-  // Non-destructive cleanup of malformed vehicle make/model strings on live DB
+  // Non-destructive cleanup of malformed vehicle names & old contact number on live DB
   normalizeStoredRecords() {
     let changed = false;
+    if (this.data.settings) {
+      if (this.data.settings.phone === '7673982156') {
+        this.data.settings.phone = '9848565877';
+        changed = true;
+      }
+      if (this.data.settings.whatsapp_number === '917673982156') {
+        this.data.settings.whatsapp_number = '919848565877';
+        changed = true;
+      }
+    }
     if (Array.isArray(this.data.vehicles)) {
       for (const v of this.data.vehicles) {
+        if (v.yard_contact_number === '7673982156') {
+          v.yard_contact_number = '9848565877';
+          changed = true;
+        }
+        if (v.internal_yard_contact === '7673982156') {
+          v.internal_yard_contact = '9848565877';
+          changed = true;
+        }
         if (v.make === 'NISSAN.SUNNY') {
           v.make = 'Nissan';
           v.model = 'Sunny';
@@ -739,7 +757,7 @@ class AutoHubDatabase {
       price_label: cleanPriceLabel,
       branch_location: v.branch_location || 'Branch Office',
       yard_name: settings.public_show_yard_name === false ? null : (v.yard_name || 'Designated Yard'),
-      yard_contact_number: v.internal_yard_contact || v.yard_contact_number || settings.phone || '7673982156',
+      yard_contact_number: v.internal_yard_contact || v.yard_contact_number || settings.phone || '9848565877',
       chassis_number: v.internal_chassis_number || v.chasis_number || '',
       engine_number: v.internal_engine_number || v.engine_number || '',
       registration_number: settings.public_show_registration === false ? '' : (v.registration_number || ''),
@@ -784,7 +802,7 @@ class AutoHubDatabase {
       internal_aging_days: Number(vehicleData.internal_aging_days) || 0,
       internal_chassis_number: (vehicleData.internal_chassis_number || '').trim(),
       internal_engine_number: (vehicleData.internal_engine_number || '').trim(),
-      internal_yard_contact: (vehicleData.internal_yard_contact || '7673982156').trim(),
+      internal_yard_contact: (vehicleData.internal_yard_contact || '9848565877').trim(),
       source_sale_status: 'to be sale',
       internal_seized_on: vehicleData.internal_seized_on || new Date().toISOString().split('T')[0],
       publication_status: vehicleData.publication_status || 'published',

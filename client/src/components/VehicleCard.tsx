@@ -169,12 +169,12 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onViewDetails
             <div className="flex items-center justify-between pt-1">
               <span className="text-[10px] text-slate-400 font-medium">Yard Contact:</span>
               <a
-                href={`tel:${vehicle.yard_contact_number || '7673982156'}`}
+                href={`tel:${vehicle.yard_contact_number || '9848565877'}`}
                 onClick={(e) => e.stopPropagation()}
                 className="font-mono text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
               >
                 <Phone className="w-3 h-3 text-emerald-600" />
-                <span>{vehicle.yard_contact_number || '7673982156'}</span>
+                <span>{vehicle.yard_contact_number || '9848565877'}</span>
               </a>
             </div>
           </div>

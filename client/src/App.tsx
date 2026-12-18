@@ -26,8 +26,8 @@ export function App() {
   const [settings, setSettings] = useState<DealershipSettings>({
     brand_name: 'AutoHub',
     tagline: 'AutoHub — Multi-Category Vehicle Marketplace',
-    phone: '7673982156',
-    whatsapp_number: '917673982156',
+    phone: '9848565877',
+    whatsapp_number: '919848565877',
     email: 'contact@autohub.com',
     address: 'AutoHub Pan-India Yard & Branch Network',
     default_price_label: 'Price',

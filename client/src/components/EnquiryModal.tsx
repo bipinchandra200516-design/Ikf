@@ -161,7 +161,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 )}
                 <div className="flex justify-between text-emerald-700 pt-1">
                   <span>Yard Representative:</span>
-                  <strong className="font-mono">{vehicle?.yard_contact_number || settings.phone || '7673982156'}</strong>
+                  <strong className="font-mono">{vehicle?.yard_contact_number || settings.phone || '9848565877'}</strong>
                 </div>
               </div>
               <button
@@ -218,11 +218,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
                     <span className="text-slate-500 font-semibold">Yard Hotline:</span>
                     <a
-                      href="tel:7673982156"
+                      href={`tel:${vehicle.yard_contact_number || settings.phone || '9848565877'}`}
                       className="font-mono font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
                     >
                       <Phone className="w-3 h-3 text-emerald-600" />
-                      <span>7673982156</span>
+                      <span>{vehicle.yard_contact_number || settings.phone || '9848565877'}</span>
                     </a>
                   </div>
                 </div>

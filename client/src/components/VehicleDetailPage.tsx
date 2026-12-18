@@ -156,7 +156,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
     ? vehicle.images.map((img) => img.image_url)
     : (vehicle.primary_image_url ? [vehicle.primary_image_url] : []);
 
-  const yardPhone = vehicle.yard_contact_number || '7673982156';
+  const yardPhone = vehicle.yard_contact_number || '9848565877';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 pb-24">
