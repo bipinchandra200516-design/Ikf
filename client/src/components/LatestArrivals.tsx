@@ -5,6 +5,7 @@ import { VehicleCard } from './VehicleCard';
 
 interface LatestArrivalsProps {
   vehicles: PublicVehicle[];
+  totalVehicles?: number;
   settings: DealershipSettings;
   onViewDetails: (vehicle: PublicVehicle) => void;
   onEnquire: (vehicle: PublicVehicle) => void;
@@ -13,11 +14,13 @@ interface LatestArrivalsProps {
 
 export const LatestArrivals: React.FC<LatestArrivalsProps> = ({
   vehicles,
+  totalVehicles = 0,
   settings,
   onViewDetails,
   onEnquire,
   onBrowseAll,
 }) => {
+  const displayCount = totalVehicles > 0 ? totalVehicles : vehicles.length;
   return (
     <section className="py-16 sm:py-24 relative overflow-hidden border-b border-slate-200/60"
       style={{ background: 'linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 50%, #F8FAFF 100%)' }}>
@@ -49,7 +52,7 @@ export const LatestArrivals: React.FC<LatestArrivalsProps> = ({
             onClick={onBrowseAll}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold shadow-sm transition group shrink-0"
           >
-            <span>View All {vehicles.length > 0 ? `${vehicles.length}+` : ''} Units</span>
+            <span>View All {displayCount > 0 ? `${displayCount}` : ''} Units</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
@@ -95,7 +98,7 @@ export const LatestArrivals: React.FC<LatestArrivalsProps> = ({
                 <ArrowRight className="w-4 h-4" />
               </button>
               <p className="mt-3 text-xs text-slate-400">
-                75+ verified units · Telangana yards · Physical inspection available
+                {displayCount > 0 ? `${displayCount}` : '70+'} verified units · Telangana yards · Physical inspection available
               </p>
             </div>
           </>

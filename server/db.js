@@ -26,8 +26,8 @@ if (PERSISTENT_ROOT) {
     } else {
       try {
         const existingData = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-        if (!existingData.db_version || existingData.db_version < DB_VERSION || (existingData.vehicles && existingData.vehicles.length < 70)) {
-          console.log(`[AutoHub DB] Upgrading persistent DB to v${DB_VERSION} with full 72 verified vehicles`);
+        if (!existingData.db_version || existingData.db_version < DB_VERSION) {
+          console.log(`[AutoHub DB] Upgrading persistent DB to v${DB_VERSION}`);
           shouldCopy = true;
         }
       } catch (e) {
@@ -419,6 +419,7 @@ class AutoHubDatabase {
         if (!this.data.archive_records) {
           this.data.archive_records = [];
         }
+        this.normalizeStoredRecords();
       } else {
         this.data = getInitialSeedData();
         this.save();
@@ -426,6 +427,33 @@ class AutoHubDatabase {
     } catch (err) {
       console.error('Failed to load DB file, initializing fresh seed:', err);
       this.data = getInitialSeedData();
+      this.save();
+    }
+  }
+
+  // Non-destructive cleanup of malformed vehicle make/model strings on live DB
+  normalizeStoredRecords() {
+    let changed = false;
+    if (Array.isArray(this.data.vehicles)) {
+      for (const v of this.data.vehicles) {
+        if (v.make === 'NISSAN.SUNNY') {
+          v.make = 'Nissan';
+          v.model = 'Sunny';
+          if (!v.variant) v.variant = 'XLD';
+          changed = true;
+        } else if (v.make === 'MARUTI' && v.model === 'MARUTI') {
+          v.make = 'Maruti Suzuki';
+          v.model = 'Swift Dzire';
+          if (!v.variant) v.variant = 'ZDI BSIV';
+          changed = true;
+        }
+        if (typeof v.model === 'string' && v.model.startsWith('_')) {
+          v.model = v.model.replace(/^_+/, '').trim();
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
       this.save();
     }
   }
@@ -499,12 +527,15 @@ class AutoHubDatabase {
       );
     }
 
-    // Attach images
+    // Attach images and compute up-to-date primary_image_url
     return list.map(v => {
-      const images = this.data.vehicle_images.filter(img => img.vehicle_id === v.id);
+      const images = this.data.vehicle_images
+        .filter(img => img.vehicle_id === v.id)
+        .sort((a, b) => (b.is_primary - a.is_primary) || (a.display_order - b.display_order));
       return {
         ...v,
-        images: images.sort((a, b) => (b.is_primary - a.is_primary) || (a.display_order - b.display_order))
+        primary_image_url: images[0]?.image_url || v.primary_image_url || '',
+        images
       };
     });
   }
@@ -515,7 +546,11 @@ class AutoHubDatabase {
     const images = this.data.vehicle_images
       .filter(img => img.vehicle_id === v.id)
       .sort((a, b) => (b.is_primary - a.is_primary) || (a.display_order - b.display_order));
-    return { ...v, images };
+    return {
+      ...v,
+      primary_image_url: images[0]?.image_url || v.primary_image_url || '',
+      images
+    };
   }
 
   // PUBLIC VEHICLES: STRICT PRIVACY FILTERING!
@@ -687,6 +722,10 @@ class AutoHubDatabase {
       primaryImageUrl = fallbacks[0];
     }
 
+    const numericPrice = v.public_listing_price || v.source_price || 0;
+    const rawLabel = v.public_price_label || settings.default_price_label || 'Price';
+    const cleanPriceLabel = (rawLabel === 'NA' && !numericPrice) ? 'Price' : rawLabel;
+
     return {
       id: v.id,
       vehicle_category: v.vehicle_category,
@@ -695,15 +734,15 @@ class AutoHubDatabase {
       variant: v.variant || '',
       original_vehicle_description: v.original_vehicle_description,
       manufacturing_year: v.manufacturing_year,
-      price: v.public_listing_price || v.source_price,
+      price: numericPrice,
       base_price: v.source_price || v.public_listing_price || 0,
-      price_label: v.public_price_label || settings.default_price_label || 'Base Asking Price',
+      price_label: cleanPriceLabel,
       branch_location: v.branch_location || 'Branch Office',
-      yard_name: v.yard_name || 'Designated Yard',
-      yard_contact_number: v.internal_yard_contact || v.yard_contact_number || '7673982156',
+      yard_name: settings.public_show_yard_name === false ? null : (v.yard_name || 'Designated Yard'),
+      yard_contact_number: v.internal_yard_contact || v.yard_contact_number || settings.phone || '7673982156',
       chassis_number: v.internal_chassis_number || v.chasis_number || '',
       engine_number: v.internal_engine_number || v.engine_number || '',
-      registration_number: v.registration_number || '',
+      registration_number: settings.public_show_registration === false ? '' : (v.registration_number || ''),
       source_sale_status: v.source_sale_status || '',
       public_description: v.public_description,
       availability_status: v.availability_status,
@@ -738,14 +777,14 @@ class AutoHubDatabase {
       variant: (vehicleData.variant || '').trim(),
       source_price: Number(vehicleData.source_price) || Number(vehicleData.public_listing_price) || 0,
       public_listing_price: Number(vehicleData.public_listing_price) || Number(vehicleData.source_price) || 0,
-      public_price_label: vehicleData.public_price_label || 'Guide Price',
+      public_price_label: vehicleData.public_price_label || 'Price',
       branch_location: (vehicleData.branch_location || 'Central Hub').trim(),
       yard_name: (vehicleData.yard_name || '').trim(),
       internal_customer_name: (vehicleData.internal_customer_name || 'Manual Listing').trim(),
       internal_aging_days: Number(vehicleData.internal_aging_days) || 0,
       internal_chassis_number: (vehicleData.internal_chassis_number || '').trim(),
       internal_engine_number: (vehicleData.internal_engine_number || '').trim(),
-      internal_yard_contact: (vehicleData.internal_yard_contact || '').trim(),
+      internal_yard_contact: (vehicleData.internal_yard_contact || '7673982156').trim(),
       source_sale_status: 'to be sale',
       internal_seized_on: vehicleData.internal_seized_on || new Date().toISOString().split('T')[0],
       publication_status: vehicleData.publication_status || 'published',
@@ -929,25 +968,40 @@ class AutoHubDatabase {
     return true;
   }
 
+  syncVehiclePrimaryImage(vehicleId) {
+    const vehicle = this.data.vehicles.find(v => v.id === vehicleId);
+    if (!vehicle) return;
+    const imgs = this.data.vehicle_images
+      .filter(i => i.vehicle_id === vehicleId)
+      .sort((a, b) => (b.is_primary - a.is_primary) || (a.display_order - b.display_order));
+    if (imgs.length > 0 && !imgs.some(i => i.is_primary)) {
+      imgs[0].is_primary = 1;
+    }
+    vehicle.primary_image_url = imgs[0]?.image_url || '';
+  }
+
   addVehicleImage(vehicleId, imageUrl, isPrimary = false) {
+    const existingForVeh = this.data.vehicle_images.filter(i => i.vehicle_id === vehicleId);
+    const shouldBePrimary = isPrimary || existingForVeh.length === 0;
     const imgId = `img-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const newImage = {
       id: imgId,
       vehicle_id: vehicleId,
       image_url: imageUrl,
-      is_primary: isPrimary ? 1 : 0,
-      display_order: this.data.vehicle_images.filter(i => i.vehicle_id === vehicleId).length + 1,
+      is_primary: shouldBePrimary ? 1 : 0,
+      display_order: existingForVeh.length + 1,
       source_url: '',
       created_at: new Date().toISOString()
     };
 
-    if (isPrimary) {
+    if (shouldBePrimary) {
       this.data.vehicle_images.forEach(img => {
         if (img.vehicle_id === vehicleId) img.is_primary = 0;
       });
     }
 
     this.data.vehicle_images.push(newImage);
+    this.syncVehiclePrimaryImage(vehicleId);
     this.save();
     return newImage;
   }
@@ -964,14 +1018,21 @@ class AutoHubDatabase {
         }
       }
     });
-    if (found) this.save();
+    if (found) {
+      this.syncVehiclePrimaryImage(vehicleId);
+      this.save();
+    }
     return found;
   }
 
   deleteVehicleImage(imageId) {
     const idx = this.data.vehicle_images.findIndex(img => img.id === imageId);
     if (idx === -1) return false;
+    const removed = this.data.vehicle_images[idx];
     this.data.vehicle_images.splice(idx, 1);
+    if (removed && removed.vehicle_id) {
+      this.syncVehiclePrimaryImage(removed.vehicle_id);
+    }
     this.save();
     return true;
   }

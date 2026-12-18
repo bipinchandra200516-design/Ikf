@@ -7,6 +7,7 @@ import { DealershipSettings, VehicleCategory } from '../types';
 
 interface HeroProps {
   settings: DealershipSettings;
+  totalVehicles?: number;
   onSearch: (query: string, category?: string) => void;
   onBrowse: () => void;
 }
@@ -36,7 +37,18 @@ const TICKER_ITEMS = [
   '40+ Units Available', 'Transparent Pricing', 'Zero Middlemen', 'Verified Chassis',
 ];
 
-export const Hero: React.FC<HeroProps> = ({ settings, onSearch, onBrowse }) => {
+export const Hero: React.FC<HeroProps> = ({ settings, totalVehicles = 0, onSearch }) => {
+  const unitDisplay = totalVehicles > 0 ? `${totalVehicles} Units` : '70+ Units';
+  const trustStats = [
+    { label: 'Vehicle Categories', value: '7 Sectors',   icon: Layers },
+    { label: 'Designated Yards',   value: 'Telangana',   icon: Building2 },
+    { label: 'Inspected Stock',    value: unitDisplay,   icon: ShieldCheck },
+    { label: 'Stock Status',       value: 'Verified & Live', icon: TrendingUp },
+  ];
+  const tickerItems = [
+    '7 Vehicle Categories', 'Telangana Yards', 'Physical Inspection', 'Direct Yard Purchase',
+    `${unitDisplay} Available`, 'Transparent Pricing', 'Zero Middlemen', 'Verified Chassis',
+  ];
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [wordIndex, setWordIndex] = useState(0);
@@ -129,8 +141,7 @@ export const Hero: React.FC<HeroProps> = ({ settings, onSearch, onBrowse }) => {
             <br className="hidden sm:inline" />
             <span className="hero-word-container inline-block">
               <span
-                className={`hero-word ${wordPhase === 'in' ? 'entering' : 'exiting'} text-gradient-cyan`}
-                style={{ minWidth: '240px', display: 'inline-block', textAlign: 'center' }}
+                className={`hero-word ${wordPhase === 'in' ? 'entering' : 'exiting'} text-gradient-cyan min-w-[200px] sm:min-w-[320px] inline-block text-center whitespace-nowrap`}
               >
                 {ANIMATED_WORDS[wordIndex]}
               </span>
@@ -147,7 +158,7 @@ export const Hero: React.FC<HeroProps> = ({ settings, onSearch, onBrowse }) => {
         <div className="mt-5 sm:mt-7 max-w-3xl mx-auto animate-fade-in-up delay-200">
           <div className="ticker-wrap py-2 rounded-full bg-white/[0.06] border border-white/[0.10] overflow-hidden">
             <div className="ticker-content animate-ticker gap-0">
-              {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+              {[...tickerItems, ...tickerItems].map((item, i) => (
                 <span key={i} className="inline-flex items-center gap-1.5 px-5 text-[11px] sm:text-xs font-semibold text-slate-300 whitespace-nowrap">
                   <span className="w-1 h-1 rounded-full bg-cyan-400 inline-block" />
                   {item}
@@ -229,7 +240,7 @@ export const Hero: React.FC<HeroProps> = ({ settings, onSearch, onBrowse }) => {
 
         {/* Trust Stats */}
         <div className="mt-8 sm:mt-12 lg:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 max-w-4xl mx-auto animate-fade-in-up delay-500">
-          {TRUST_STATS.map((stat, i) => {
+          {trustStats.map((stat, i) => {
             const Icon = stat.icon;
             return (
               <div

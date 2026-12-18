@@ -161,7 +161,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 )}
                 <div className="flex justify-between text-emerald-700 pt-1">
                   <span>Yard Representative:</span>
-                  <strong className="font-mono">7673982156</strong>
+                  <strong className="font-mono">{vehicle?.yard_contact_number || settings.phone || '7673982156'}</strong>
                 </div>
               </div>
               <button
@@ -197,7 +197,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                         {vehicle.make} {vehicle.model}
                       </h5>
                       <div className="text-xs text-slate-600 font-medium">
-                        Price: <strong className="text-slate-900">NA</strong>
+                        Price: <strong className="text-slate-900">{formatPrice(vehicle.price)}</strong>
                       </div>
                     </div>
                   </div>

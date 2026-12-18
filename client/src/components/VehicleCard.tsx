@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  MapPin, Calendar, ArrowRight, Camera,
-  Eye, Heart, BadgeCheck, Tag, Fuel, Building2, Phone, Gavel
+  MapPin, ArrowRight, Camera,
+  Eye, Heart, BadgeCheck, Tag, Phone
 } from 'lucide-react';
 import { PublicVehicle, VehicleCategory } from '../types';
 
@@ -50,6 +50,10 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onViewDetails
   const [imgError, setImgError] = useState(false);
   const [liked, setLiked] = useState(false);
   const catStyle = getCategoryBadge(vehicle.vehicle_category);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [vehicle.id, vehicle.primary_image_url]);
 
   const imageUrl = imgError
     ? FALLBACK_IMG
@@ -140,7 +144,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onViewDetails
                 Price
               </span>
               <div className="font-heading font-black text-lg sm:text-xl text-slate-900 leading-tight">
-                NA
+                {formatPrice(vehicle.price)}
               </div>
             </div>
             <div className="text-right">

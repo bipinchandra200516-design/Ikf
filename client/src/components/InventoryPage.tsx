@@ -102,8 +102,11 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   };
 
   useEffect(() => {
-    loadData();
-  }, [category, minPrice, maxPrice, year, branch, sort, currentPage]);
+    const timer = setTimeout(() => {
+      loadData();
+    }, search || branch || year || minPrice || maxPrice ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [category, search, minPrice, maxPrice, year, branch, sort, currentPage]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,11 +228,27 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                   <input
                     type="text"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     placeholder="Make, model, branch..."
-                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch('');
+                        setCurrentPage(1);
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </form>
 
@@ -344,7 +363,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                 {totalPages > 1 && (
                   <div className="mt-10 flex items-center justify-center gap-2">
                     <button
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      onClick={() => {
+                        setCurrentPage((p) => Math.max(1, p - 1));
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       disabled={currentPage === 1}
                       className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 font-bold disabled:opacity-40 hover:bg-slate-100 transition shadow-xs"
                     >
@@ -354,7 +376,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
                       <button
                         key={pg}
-                        onClick={() => setCurrentPage(pg)}
+                        onClick={() => {
+                          setCurrentPage(pg);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                         className={`w-10 h-10 rounded-xl font-bold text-xs transition shadow-xs ${
                           currentPage === pg
                             ? 'bg-blue-600 text-white font-extrabold'
@@ -366,7 +391,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                     ))}
 
                     <button
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      onClick={() => {
+                        setCurrentPage((p) => Math.min(totalPages, p + 1));
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       disabled={currentPage === totalPages}
                       className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 font-bold disabled:opacity-40 hover:bg-slate-100 transition shadow-xs"
                     >
@@ -438,6 +466,30 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                   placeholder="Max Price"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50"
+                />
+              </div>
+            </div>
+
+            {/* Branch & Year on Mobile */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 block">Branch / Location</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Uppal..."
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 block">Mfg Year</label>
+                <input
+                  type="number"
+                  placeholder="e.g. 2021"
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50"
                 />
               </div>

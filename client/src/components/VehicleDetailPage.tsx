@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ArrowLeft, MapPin, Calendar, Tag, Phone, 
-  Share2, ShieldCheck, ChevronRight, Check, AlertCircle, Info,
-  Building2, CheckCircle2, Camera,
-  CheckCircle, Send, Car, Truck, Tractor, HardHat, BadgeCheck
+  ArrowLeft, MapPin, Phone, 
+  Share2, ShieldCheck, ChevronLeft, ChevronRight, Check, AlertCircle,
+  Camera, CheckCircle, Send, Car, Truck, Tractor, HardHat, BadgeCheck, X, ZoomIn
 } from 'lucide-react';
 import { PublicVehicle, DealershipSettings, VehicleCategory } from '../types';
 import { fetchPublicVehicleById, fetchSimilarVehicles, submitCustomerEnquiry } from '../services/api';
@@ -29,6 +28,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
   const [loading, setLoading] = useState(true);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   // Enquiry Form State
   const [customerName, setCustomerName] = useState<string>('');
@@ -41,8 +41,10 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
   useEffect(() => {
     setLoading(true);
     setActiveImageIndex(0);
+    setLightboxOpen(false);
     setEnquirySuccess(null);
     setEnquiryError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     Promise.all([
       fetchPublicVehicleById(vehicleId),
@@ -159,7 +161,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 pb-24">
       {/* Top Breadcrumb & Actions Bar */}
-      <div className="bg-white border-b border-slate-200/80 sticky top-16 z-30 shadow-subtle">
+      <div className="bg-white border-b border-slate-200/80 sticky top-[72px] z-30 shadow-subtle">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
           <button
             onClick={onBack}
@@ -192,13 +194,51 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 <img
                   src={images[activeImageIndex]}
                   alt={`${vehicle.make} ${vehicle.model}`}
-                  className="w-full h-full object-cover transition duration-300"
+                  onClick={() => setLightboxOpen(true)}
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80';
+                  }}
+                  className="w-full h-full object-cover transition duration-300 cursor-zoom-in"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-slate-500">
                   <Camera className="w-12 h-12 mb-2 stroke-1" />
                   <span className="text-xs font-medium">No inspection photos available</span>
                 </div>
+              )}
+
+              {/* Prev / Next Gallery Arrows */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIndex((i) => (i - 1 + images.length) % images.length)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIndex((i) => (i + 1) % images.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+
+              {/* Zoom Button */}
+              {images.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  className="absolute top-4 right-4 p-2 rounded-full bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition"
+                  aria-label="Zoom photo"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
               )}
 
               {/* Verified Badge */}
@@ -271,7 +311,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Registration</span>
                   <strong className="text-sm font-black text-slate-800 font-mono">
-                    {vehicle.registration_number ? vehicle.registration_number.slice(0, 10) : 'Available'}
+                    {vehicle.registration_number || 'Available'}
                   </strong>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
@@ -381,7 +421,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-card space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/80">
-                  {vehicle.price_label || 'Base Asking Price'}
+                  {vehicle.price_label && vehicle.price_label !== 'NA' ? vehicle.price_label : 'Price'}
                 </span>
                 <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full flex items-center gap-1">
                   <Check className="w-3.5 h-3.5" /> Available
@@ -390,7 +430,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
 
               <div>
                 <div className="font-heading font-black text-3xl sm:text-4xl text-slate-900">
-                  NA
+                  {formatPrice(vehicle.price)}
                 </div>
                 <p className="text-xs text-slate-500 font-medium mt-1">
                   Available for direct physical inspection and purchase at the designated yard.
@@ -541,7 +581,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200 p-3 shadow-sheet flex items-center justify-between gap-3">
         <div>
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-            Base Asking Price
+            Price
           </span>
           <strong className="font-heading font-black text-lg text-slate-900 leading-tight">
             {formatPrice(vehicle.price)}
@@ -556,6 +596,61 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
           <span>Contact Yard Now</span>
         </a>
       </div>
+
+      {/* Photo Lightbox Modal */}
+      {lightboxOpen && images.length > 0 && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+            aria-label="Close lightbox"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImageIndex((i) => (i - 1 + images.length) % images.length);
+                }}
+                className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                aria-label="Previous image"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImageIndex((i) => (i + 1) % images.length);
+                }}
+                className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                aria-label="Next image"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
+
+          <img
+            src={images[activeImageIndex]}
+            alt={`${vehicle.make} ${vehicle.model}`}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[88vh] object-contain rounded-xl shadow-2xl"
+          />
+
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-black/70 text-white text-xs font-mono font-bold">
+            {activeImageIndex + 1} / {images.length}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

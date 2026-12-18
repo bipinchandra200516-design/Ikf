@@ -195,9 +195,9 @@
       "source_record_id": "REC-234536",
       "source_loan_id": "LN-234536",
       "vehicle_category": "Own Car",
-      "make": "NISSAN.SUNNY",
-      "model": "XL",
-      "variant": "",
+      "make": "Nissan",
+      "model": "Sunny",
+      "variant": "XLD",
       "original_vehicle_description": "NISSAN SUNNY XLD ",
       "manufacturing_year": 2012,
       "price": 0,
@@ -636,7 +636,7 @@
       "source_loan_id": "LN-298965",
       "vehicle_category": "LCV",
       "make": "Eicher",
-      "model": "_11.10 PRO",
+      "model": "11.10 PRO",
       "variant": "",
       "original_vehicle_description": "EICHER_11.10 PRO",
       "manufacturing_year": 2018,
@@ -2065,9 +2065,9 @@
       "source_record_id": "REC-325061",
       "source_loan_id": "LN-325061",
       "vehicle_category": "Own Car",
-      "make": "MARUTI",
-      "model": "MARUTI",
-      "variant": "",
+      "make": "Maruti Suzuki",
+      "model": "Swift Dzire",
+      "variant": "ZDI BSIV",
       "original_vehicle_description": "SWIFT DZIRE ZDI BSIV",
       "manufacturing_year": 2016,
       "price": 0,
@@ -2176,7 +2176,7 @@
       "source_loan_id": "LN-326375",
       "vehicle_category": "LCV",
       "make": "Eicher",
-      "model": "_11.10",
+      "model": "11.10",
       "variant": "",
       "original_vehicle_description": "EICHER_11.10",
       "manufacturing_year": 2014,
@@ -3716,7 +3716,7 @@
       "source_loan_id": "LN-361958",
       "vehicle_category": "LCV",
       "make": "Eicher",
-      "model": "_11.14",
+      "model": "11.14",
       "variant": "",
       "original_vehicle_description": "EICHER_11.14",
       "manufacturing_year": 2017,
@@ -8974,51 +8974,6 @@
       "created_at": "2026-10-28T04:19:32.241Z"
     },
     {
-      "id": "img-veh-325056-fb-1",
-      "vehicle_id": "veh-325056",
-      "image_url": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:19:34.293Z"
-    },
-    {
-      "id": "img-veh-325056-fb-2",
-      "vehicle_id": "veh-325056",
-      "image_url": "https://images.unsplash.com/photo-1594771804886-a933bb2d609b?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:19:34.293Z"
-    },
-    {
-      "id": "img-veh-363752-fb-1",
-      "vehicle_id": "veh-363752",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:19:34.293Z"
-    },
-    {
-      "id": "img-veh-363752-fb-2",
-      "vehicle_id": "veh-363752",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:19:34.293Z"
-    },
-    {
-      "id": "img-veh-363752-fb-3",
-      "vehicle_id": "veh-363752",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:19:34.293Z"
-    },
-    {
       "id": "img-veh-381586-1",
       "vehicle_id": "veh-381586",
       "image_url": "/uploads/vehicles/veh-381586/photo-1.jpg",
@@ -10639,51 +10594,6 @@
       "created_at": "2026-10-28T04:20:16.521Z"
     },
     {
-      "id": "img-veh-384527-fb-1",
-      "vehicle_id": "veh-384527",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:16.522Z"
-    },
-    {
-      "id": "img-veh-384527-fb-2",
-      "vehicle_id": "veh-384527",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:16.522Z"
-    },
-    {
-      "id": "img-veh-384527-fb-3",
-      "vehicle_id": "veh-384527",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:16.522Z"
-    },
-    {
-      "id": "img-veh-325063-fb-1",
-      "vehicle_id": "veh-325063",
-      "image_url": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:18.654Z"
-    },
-    {
-      "id": "img-veh-325063-fb-2",
-      "vehicle_id": "veh-325063",
-      "image_url": "https://images.unsplash.com/photo-1594771804886-a933bb2d609b?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:18.654Z"
-    },
-    {
       "id": "img-veh-355424-1",
       "vehicle_id": "veh-355424",
       "image_url": "/uploads/vehicles/veh-355424/photo-1.jpg",
@@ -11224,33 +11134,6 @@
       "created_at": "2026-10-28T04:20:31.643Z"
     },
     {
-      "id": "img-veh-381398-fb-1",
-      "vehicle_id": "veh-381398",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:31.644Z"
-    },
-    {
-      "id": "img-veh-381398-fb-2",
-      "vehicle_id": "veh-381398",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:31.644Z"
-    },
-    {
-      "id": "img-veh-381398-fb-3",
-      "vehicle_id": "veh-381398",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:31.644Z"
-    },
-    {
       "id": "img-veh-326375-1",
       "vehicle_id": "veh-326375",
       "image_url": "/uploads/vehicles/veh-326375/photo-1.jpg",
@@ -11357,24 +11240,6 @@
       "display_order": 12,
       "source_url": "https://aiv4portal.autoinspekt.com/download/LeadImages/MzAyNzg2NTU0OQ==",
       "created_at": "2026-10-28T04:20:35.832Z"
-    },
-    {
-      "id": "img-veh-361317-fb-1",
-      "vehicle_id": "veh-361317",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:37.856Z"
-    },
-    {
-      "id": "img-veh-361317-fb-2",
-      "vehicle_id": "veh-361317",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:20:37.856Z"
     },
     {
       "id": "img-veh-370045-1",
@@ -12349,51 +12214,6 @@
       "created_at": "2026-10-28T04:21:03.390Z"
     },
     {
-      "id": "img-veh-374184-fb-1",
-      "vehicle_id": "veh-374184",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:03.390Z"
-    },
-    {
-      "id": "img-veh-374184-fb-2",
-      "vehicle_id": "veh-374184",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:03.390Z"
-    },
-    {
-      "id": "img-veh-374184-fb-3",
-      "vehicle_id": "veh-374184",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:03.390Z"
-    },
-    {
-      "id": "img-veh-352341-fb-1",
-      "vehicle_id": "veh-352341",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:03.390Z"
-    },
-    {
-      "id": "img-veh-352341-fb-2",
-      "vehicle_id": "veh-352341",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:03.390Z"
-    },
-    {
       "id": "img-veh-323885-1",
       "vehicle_id": "veh-323885",
       "image_url": "/uploads/vehicles/veh-323885/photo-1.jpg",
@@ -12716,24 +12536,6 @@
       "display_order": 12,
       "source_url": "https://inspection.gaadi.com/inspection/image_zip?q=79DcsJeVp5qoo52f4Ojo18bXot3Z2OnS3OfO0uA=",
       "created_at": "2026-10-28T04:21:12.875Z"
-    },
-    {
-      "id": "img-veh-329759-fb-1",
-      "vehicle_id": "veh-329759",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:15.011Z"
-    },
-    {
-      "id": "img-veh-329759-fb-2",
-      "vehicle_id": "veh-329759",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:15.011Z"
     },
     {
       "id": "img-veh-381349-1",
@@ -13166,24 +12968,6 @@
       "display_order": 12,
       "source_url": "https://aiv4portal.autoinspekt.com/download/LeadImages/MzAyNzE5MjUyMw==",
       "created_at": "2026-10-28T04:21:30.695Z"
-    },
-    {
-      "id": "img-veh-318056-fb-1",
-      "vehicle_id": "veh-318056",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:31.974Z"
-    },
-    {
-      "id": "img-veh-318056-fb-2",
-      "vehicle_id": "veh-318056",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:21:31.974Z"
     },
     {
       "id": "img-veh-382812-1",
@@ -14374,33 +14158,6 @@
       "created_at": "2026-10-28T04:22:00.301Z"
     },
     {
-      "id": "img-veh-327816-fb-1",
-      "vehicle_id": "veh-327816",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:00.301Z"
-    },
-    {
-      "id": "img-veh-327816-fb-2",
-      "vehicle_id": "veh-327816",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:00.301Z"
-    },
-    {
-      "id": "img-veh-327816-fb-3",
-      "vehicle_id": "veh-327816",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:00.301Z"
-    },
-    {
       "id": "img-veh-364786-1",
       "vehicle_id": "veh-364786",
       "image_url": "/uploads/vehicles/veh-364786/photo-1.jpg",
@@ -14507,24 +14264,6 @@
       "display_order": 12,
       "source_url": "https://aiv4portal.autoinspekt.com/download/LeadImages/MzAyNzE5MjU4NQ==",
       "created_at": "2026-10-28T04:22:02.489Z"
-    },
-    {
-      "id": "img-veh-364172-fb-1",
-      "vehicle_id": "veh-364172",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:02.490Z"
-    },
-    {
-      "id": "img-veh-364172-fb-2",
-      "vehicle_id": "veh-364172",
-      "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:02.490Z"
     },
     {
       "id": "img-veh-361958-1",
@@ -14851,24 +14590,6 @@
       "created_at": "2026-10-28T04:22:10.635Z"
     },
     {
-      "id": "img-veh-365664-fb-1",
-      "vehicle_id": "veh-365664",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:10.635Z"
-    },
-    {
-      "id": "img-veh-365664-fb-2",
-      "vehicle_id": "veh-365664",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-10-28T04:22:10.635Z"
-    },
-    {
       "id": "img-veh-385400-1",
       "vehicle_id": "veh-385400",
       "image_url": "/uploads/vehicles/veh-385400/photo-1.jpg",
@@ -15083,24 +14804,6 @@
       "display_order": 12,
       "source_url": "https://aiv4portal.autoinspekt.com/download/LeadImages/MzAyNzg2NTU1Ng==",
       "created_at": "2026-10-28T04:22:18.725Z"
-    },
-    {
-      "id": "img-veh-315016-fb-1",
-      "vehicle_id": "veh-315016",
-      "image_url": "https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:31:59.318Z"
-    },
-    {
-      "id": "img-veh-315016-fb-2",
-      "vehicle_id": "veh-315016",
-      "image_url": "https://images.unsplash.com/photo-1508873696983-2df5293cb395?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:31:59.318Z"
     },
     {
       "id": "img-veh-378316-1",
@@ -16073,321 +15776,6 @@
       "display_order": 12,
       "source_url": "https://aiv4portal.autoinspekt.com/download/LeadImages/MzAyODE0ODQ2MQ==",
       "created_at": "2026-11-19T13:32:25.442Z"
-    },
-    {
-      "id": "img-veh-390209-fb-1",
-      "vehicle_id": "veh-390209",
-      "image_url": "https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.442Z"
-    },
-    {
-      "id": "img-veh-390209-fb-2",
-      "vehicle_id": "veh-390209",
-      "image_url": "https://images.unsplash.com/photo-1508873696983-2df5293cb395?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.442Z"
-    },
-    {
-      "id": "img-veh-394849-fb-1",
-      "vehicle_id": "veh-394849",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.442Z"
-    },
-    {
-      "id": "img-veh-394849-fb-2",
-      "vehicle_id": "veh-394849",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.442Z"
-    },
-    {
-      "id": "img-veh-361315-fb-1",
-      "vehicle_id": "veh-361315",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.442Z"
-    },
-    {
-      "id": "img-veh-361315-fb-2",
-      "vehicle_id": "veh-361315",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-379219-fb-1",
-      "vehicle_id": "veh-379219",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-379219-fb-2",
-      "vehicle_id": "veh-379219",
-      "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-299487-fb-1",
-      "vehicle_id": "veh-299487",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-299487-fb-2",
-      "vehicle_id": "veh-299487",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-299487-fb-3",
-      "vehicle_id": "veh-299487",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-365250-fb-1",
-      "vehicle_id": "veh-365250",
-      "image_url": "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-365250-fb-2",
-      "vehicle_id": "veh-365250",
-      "image_url": "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-384871-fb-1",
-      "vehicle_id": "veh-384871",
-      "image_url": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-384871-fb-2",
-      "vehicle_id": "veh-384871",
-      "image_url": "https://images.unsplash.com/photo-1594771804886-a933bb2d609b?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-365238-fb-1",
-      "vehicle_id": "veh-365238",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-365238-fb-2",
-      "vehicle_id": "veh-365238",
-      "image_url": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-352545-fb-1",
-      "vehicle_id": "veh-352545",
-      "image_url": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-352545-fb-2",
-      "vehicle_id": "veh-352545",
-      "image_url": "https://images.unsplash.com/photo-1594771804886-a933bb2d609b?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-353064-fb-1",
-      "vehicle_id": "veh-353064",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-353064-fb-2",
-      "vehicle_id": "veh-353064",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-389414-fb-1",
-      "vehicle_id": "veh-389414",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-389414-fb-2",
-      "vehicle_id": "veh-389414",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-389414-fb-3",
-      "vehicle_id": "veh-389414",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-394214-fb-1",
-      "vehicle_id": "veh-394214",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-394214-fb-2",
-      "vehicle_id": "veh-394214",
-      "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-377504-fb-1",
-      "vehicle_id": "veh-377504",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-377504-fb-2",
-      "vehicle_id": "veh-377504",
-      "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-323039-fb-1",
-      "vehicle_id": "veh-323039",
-      "image_url": "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-323039-fb-2",
-      "vehicle_id": "veh-323039",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-398075-fb-1",
-      "vehicle_id": "veh-398075",
-      "image_url": "https://images.unsplash.com/photo-1586191582056-a6519184518d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-398075-fb-2",
-      "vehicle_id": "veh-398075",
-      "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-281483-fb-1",
-      "vehicle_id": "veh-281483",
-      "image_url": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 1,
-      "display_order": 1,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-281483-fb-2",
-      "vehicle_id": "veh-281483",
-      "image_url": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 2,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
-    },
-    {
-      "id": "img-veh-281483-fb-3",
-      "vehicle_id": "veh-281483",
-      "image_url": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1000&q=80",
-      "is_primary": 0,
-      "display_order": 3,
-      "source_url": "fallback",
-      "created_at": "2026-11-19T13:32:25.443Z"
     }
   ],
   "import_history": [

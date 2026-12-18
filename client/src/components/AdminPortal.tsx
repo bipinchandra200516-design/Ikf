@@ -80,10 +80,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     registration_number: '',
     source_price: '',
     public_listing_price: '',
-    public_price_label: 'Guide Price',
+    public_price_label: 'Price',
     branch_location: '',
     yard_name: '',
-    internal_yard_contact: '',
+    internal_yard_contact: '7673982156',
     source_loan_id: '',
     internal_customer_name: '',
     internal_chassis_number: '',
@@ -549,6 +549,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
         }
       }
 
+      // Fetch refreshed record including newly attached photo
+      let finalVehicle = created;
+      try {
+        finalVehicle = await fetchAdminVehicleById(created.id);
+      } catch {}
+
       // Reset form
       setNewVehicle(initialNewVehicle);
       setCreatePhotoFile(null);
@@ -560,7 +566,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       loadStats();
 
       // Open drawer on newly created vehicle to allow further photo additions or edits
-      openDrawer(created, 'details');
+      openDrawer(finalVehicle, 'details');
     } catch (err: any) {
       setCreateVehicleError(err.message || 'Failed to create vehicle');
     } finally {
@@ -1132,10 +1138,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <h3 className="text-base font-extrabold text-[#0B192C] font-heading">
                     Multi-Category Fleet Distribution
                   </h3>
-                  <span className="text-xs text-slate-500 font-medium">6 Supported Sectors</span>
+                  <span className="text-xs text-slate-500 font-medium">7 Supported Sectors</span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
                   {Object.entries(stats.category_breakdown).map(([cat, count]) => {
                     const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
                     return (
@@ -1579,11 +1585,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     >
                       {/* Image header with badges */}
                       <div className="relative h-44 bg-slate-900 overflow-hidden">
-                        <img
-                          src={v.primary_image_url}
-                          alt={v.make}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
+                        {v.primary_image_url ? (
+                          <img
+                            src={v.primary_image_url}
+                            alt={v.make}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center text-slate-500">
+                            <Images className="w-8 h-8 mb-1 opacity-60" />
+                            <span className="text-[11px] font-medium">No Photo Yet</span>
+                          </div>
+                        )}
                         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
                             v.publication_status === 'published' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
@@ -1598,7 +1614,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                         </div>
                         <div className="absolute bottom-3 right-3 bg-slate-950/80 backdrop-blur-sm text-white px-2 py-1 rounded-xl text-[10px] font-bold flex items-center space-x-1">
                           <Images className="w-3 h-3 text-sky-400" />
-                          <span>{v.images?.length || 1} Photos</span>
+                          <span>{v.images?.length || 0} Photos</span>
                         </div>
                       </div>
 
@@ -1749,7 +1765,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-emerald-100 bg-emerald-50/20 shadow-sm">
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block tracking-wider">Sold Out Units</span>
                 <strong className="text-xl sm:text-2xl font-black text-emerald-600 mt-1 block">{archiveStats.total_sold}</strong>
-                <span className="text-[10px] text-emerald-700/80">Completed auctions</span>
+                <span className="text-[10px] text-emerald-700/80">Completed sales</span>
               </div>
 
               <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-rose-100 bg-rose-50/20 shadow-sm">
@@ -2812,15 +2828,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             <div className="bg-[#071324] text-white p-5 flex items-start justify-between shrink-0 border-b border-slate-800">
               <div className="flex items-center space-x-3.5">
                 <div 
-                  className="w-16 h-14 rounded-2xl overflow-hidden bg-slate-900 border border-white/10 shrink-0 relative cursor-pointer group"
+                  className="w-16 h-14 rounded-2xl overflow-hidden bg-slate-900 border border-white/10 shrink-0 relative cursor-pointer group flex items-center justify-center"
                   onClick={() => drawerVehicle.primary_image_url && setLightboxImg(drawerVehicle.primary_image_url)}
                   title="Click to view full photo"
                 >
-                  <img 
-                    src={drawerVehicle.primary_image_url} 
-                    alt={drawerVehicle.make} 
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform" 
-                  />
+                  {drawerVehicle.primary_image_url ? (
+                    <img 
+                      src={drawerVehicle.primary_image_url} 
+                      alt={drawerVehicle.make} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform" 
+                    />
+                  ) : (
+                    <Images className="w-5 h-5 text-slate-500" />
+                  )}
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                     <ZoomIn className="w-4 h-4 text-white" />
                   </div>
@@ -2964,7 +2984,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                         onChange={(e) => setDrawerVehicle({ ...drawerVehicle, availability_status: e.target.value as AvailabilityStatus })}
                         className="w-full p-2.5 border rounded-2xl bg-white font-bold text-slate-800"
                       >
-                        <option value="available">Available (Open for Bids/Enquiry)</option>
+                        <option value="available">Available for Direct Sale</option>
                         <option value="reserved">Reserved (Under Discussion)</option>
                         <option value="sold">Sold (Marked Inactive)</option>
                         <option value="unavailable">Unavailable</option>
@@ -3546,27 +3566,26 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 <div className="flex items-center space-x-2 pb-1.5 border-b border-slate-100">
                   <span className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-xs flex items-center justify-center">2</span>
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                    Pricing & Bidding Settings
+                    Pricing & Listing Status
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
                     <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                      Base / Asking Price (₹) *
+                      Base / Asking Price (₹)
                     </label>
                     <input
                       type="number"
-                      required
                       min="0"
                       step="1000"
-                      placeholder="e.g. 450000"
+                      placeholder="0 for NA"
                       value={newVehicle.public_listing_price}
                       onChange={(e) => setNewVehicle({ ...newVehicle, public_listing_price: e.target.value, source_price: e.target.value })}
                       className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-emerald-700 focus:bg-white focus:ring-2 focus:ring-emerald-500"
                     />
                     <span className="text-[10px] text-slate-400 mt-0.5 block">
-                      {newVehicle.public_listing_price ? formatPrice(Number(newVehicle.public_listing_price)) : 'Customers bid above this'}
+                      {newVehicle.public_listing_price ? formatPrice(Number(newVehicle.public_listing_price)) : 'Leave empty or 0 to show NA'}
                     </span>
                   </div>
 
@@ -3579,10 +3598,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       onChange={(e) => setNewVehicle({ ...newVehicle, public_price_label: e.target.value })}
                       className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500"
                     >
+                      <option value="Price">Price</option>
                       <option value="Guide Price">Guide Price</option>
-                      <option value="Base Asking Price">Base Asking Price</option>
                       <option value="Fixed Price">Fixed Price</option>
-                      <option value="Starting Bid">Starting Bid</option>
+                      <option value="NA">NA</option>
                     </select>
                   </div>
 

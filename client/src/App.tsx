@@ -83,6 +83,8 @@ export function App() {
         setSelectedVehicleId(id);
         setCurrentView('vehicle_detail');
       }
+    } else if (path === '/inventory') {
+      setCurrentView('inventory');
     }
 
     // Handle browser popstate
@@ -119,7 +121,7 @@ export function App() {
 
     if (view === 'inventory') {
       setFilterCategory(cat || 'all');
-      setFilterSearch(undefined);
+      setFilterSearch('');
       window.history.pushState(null, '', '/inventory');
     } else if (view === 'home') {
       window.history.pushState(null, '', '/');
@@ -131,7 +133,7 @@ export function App() {
 
   const handleSelectCategory = (cat: VehicleCategory) => {
     setFilterCategory(cat);
-    setFilterSearch(undefined);
+    setFilterSearch('');
     setCurrentView('inventory');
     window.history.pushState(null, '', '/inventory');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -156,6 +158,8 @@ export function App() {
     setEnquiryVehicle(vehicle || null);
     setEnquiryModalOpen(true);
   };
+
+  const totalVehicles = Object.values(categoryCounts).reduce((sum, count) => sum + (Number(count) || 0), 0);
 
   // If in Admin Portal view
   if (currentView === 'admin') {
@@ -186,6 +190,7 @@ export function App() {
             {/* Hero with search & category pills */}
             <Hero
               settings={settings}
+              totalVehicles={totalVehicles}
               onSearch={handleHeroSearch}
               onBrowse={() => handleNavigate('inventory')}
             />
@@ -199,6 +204,7 @@ export function App() {
             {/* Latest Arrivals from real DB */}
             <LatestArrivals
               vehicles={latestVehicles}
+              totalVehicles={totalVehicles}
               settings={settings}
               onViewDetails={handleViewVehicleDetails}
               onEnquire={handleOpenEnquiryModal}
@@ -231,6 +237,7 @@ export function App() {
             onBack={() => {
               setCurrentView('inventory');
               window.history.pushState(null, '', '/inventory');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onSelectVehicle={handleViewVehicleDetails}
             onEnquire={handleOpenEnquiryModal}
