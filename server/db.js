@@ -405,15 +405,26 @@ class AutoHubDatabase {
     }
   }
 
-  // Non-destructive cleanup & one-time v3 vehicle reset on live DB
+  // Non-destructive cleanup & one-time v4 Dec 2026 inventory sync on live DB
   normalizeStoredRecords() {
     let changed = false;
-    if (!this.data.db_version || this.data.db_version < 3) {
-      this.data.vehicles = [];
-      this.data.vehicle_images = [];
-      this.data.db_version = 3;
-      changed = true;
-      console.log('[AutoHub DB] Cleared all vehicle records for v3 clean slate');
+    if (!this.data.db_version || this.data.db_version < 4) {
+      const bundledDbPath = path.join(__dirname, 'data', 'autohub_db.json');
+      if (fs.existsSync(bundledDbPath)) {
+        try {
+          const bundledData = JSON.parse(fs.readFileSync(bundledDbPath, 'utf-8'));
+          this.data.vehicles = bundledData.vehicles || [];
+          this.data.vehicle_images = bundledData.vehicle_images || [];
+          if (Array.isArray(bundledData.import_history) && bundledData.import_history.length > 0) {
+            this.data.import_history = bundledData.import_history;
+          }
+          this.data.db_version = 4;
+          changed = true;
+          console.log('[AutoHub DB] Synced Dec 2026 vehicle inventory (v4) while preserving live enquiries & settings');
+        } catch (err) {
+          console.error('[AutoHub DB] Failed to sync v4 inventory:', err);
+        }
+      }
     }
     if (this.data.settings) {
       if (this.data.settings.phone === '7673982156') {
