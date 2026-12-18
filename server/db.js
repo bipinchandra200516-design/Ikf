@@ -359,6 +359,7 @@ function getInitialSeedData() {
   ];
 
   return {
+    db_version: 3,
     settings: DEFAULT_SETTINGS,
     status_mappings: DEFAULT_STATUS_MAPPINGS,
     admin_users: [
@@ -371,37 +372,10 @@ function getInitialSeedData() {
         created_at: new Date().toISOString()
       }
     ],
-    vehicles: initialVehicles,
-    vehicle_images: initialImages,
-    import_history: [
-      {
-        id: 'imp-seed-01',
-        filename: 'AutoHub_Master_Inventory_Batch_1.xlsx',
-        upload_date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
-        admin_user: 'admin@autohub.com',
-        total_rows: 6,
-        added_records: 6,
-        updated_records: 0,
-        skipped_records: 0,
-        failed_records: 0,
-        status: 'success',
-        details: { mode: 'update_and_add', note: 'Initial system seeding' }
-      }
-    ],
-    enquiries: [
-      {
-        id: 'enq-001',
-        vehicle_id: 'veh-003',
-        vehicle_ref: 'SCV - Ashok Leyland Dost (UP-16-BT-9023)',
-        customer_name: 'Anil Verma',
-        phone_number: '+91 98101 23456',
-        email: 'anil.verma@delhicargologistics.com',
-        message: 'Interested in purchasing the Dost for my fleet in Noida. Please share yard inspection timing.',
-        status: 'new',
-        admin_notes: 'Customer called, scheduled yard visit for tomorrow 2 PM.',
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString()
-      }
-    ]
+    vehicles: [],
+    vehicle_images: [],
+    import_history: [],
+    enquiries: []
   };
 }
 
@@ -431,9 +405,16 @@ class AutoHubDatabase {
     }
   }
 
-  // Non-destructive cleanup of malformed vehicle names & old contact number on live DB
+  // Non-destructive cleanup & one-time v3 vehicle reset on live DB
   normalizeStoredRecords() {
     let changed = false;
+    if (!this.data.db_version || this.data.db_version < 3) {
+      this.data.vehicles = [];
+      this.data.vehicle_images = [];
+      this.data.db_version = 3;
+      changed = true;
+      console.log('[AutoHub DB] Cleared all vehicle records for v3 clean slate');
+    }
     if (this.data.settings) {
       if (this.data.settings.phone === '7673982156') {
         this.data.settings.phone = '9848565877';

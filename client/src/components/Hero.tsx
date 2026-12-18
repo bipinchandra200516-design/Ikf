@@ -38,7 +38,7 @@ const TICKER_ITEMS = [
 ];
 
 export const Hero: React.FC<HeroProps> = ({ settings, totalVehicles = 0, onSearch }) => {
-  const unitDisplay = totalVehicles > 0 ? `${totalVehicles} Units` : '70+ Units';
+  const unitDisplay = `${totalVehicles} Units`;
   const trustStats = [
     { label: 'Vehicle Categories', value: '7 Sectors',   icon: Layers },
     { label: 'Designated Yards',   value: 'Telangana',   icon: Building2 },
