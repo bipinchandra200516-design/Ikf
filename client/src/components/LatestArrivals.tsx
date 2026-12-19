@@ -44,7 +44,7 @@ export const LatestArrivals: React.FC<LatestArrivalsProps> = ({
               Featured Yard Arrivals
             </h2>
             <p className="mt-2 text-slate-500 text-xs sm:text-sm max-w-xl leading-relaxed">
-              Vehicles recently processed across Telangana branches, ready for physical inspection, bidding, and direct purchase.
+              Vehicles recently processed across designated yards, ready for physical inspection, bidding, and direct purchase.
             </p>
           </div>
 

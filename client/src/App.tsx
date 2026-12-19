@@ -32,7 +32,7 @@ export function App() {
     address: 'AutoHub Pan-India Yard & Branch Network',
     default_price_label: 'Price',
     public_show_registration: true,
-    public_show_yard_name: false,
+    public_show_yard_name: true,
     hero_headline: 'Pre-Owned & Commercial Vehicle Inventory',
     hero_subtext: 'Direct purchases and open bidding powered by AutoHub Marketplace.'
   });

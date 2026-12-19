@@ -158,8 +158,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 </div>
                 {vehicle && (
                   <div className="flex justify-between text-slate-600 pt-2 border-t border-slate-200">
-                    <span>Branch Location:</span>
-                    <strong>{vehicle.branch_location}</strong>
+                    <span>Yard Name:</span>
+                    <strong>{vehicle.yard_name || 'Designated Yard'}</strong>
                   </div>
                 )}
                 <div className="flex justify-between text-emerald-700 pt-1">
@@ -205,11 +205,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Branch Details */}
+                  {/* Yard Name Details */}
                   <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
-                    <div className="flex items-center gap-1.5 text-slate-700">
+                    <div className="flex items-center gap-1.5 text-slate-700 min-w-0">
                       <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                      <span className="truncate"><strong>Branch:</strong> {vehicle.branch_location}</span>
+                      <span className="truncate"><strong>Yard:</strong> {vehicle.yard_name || 'Designated Yard'}</span>
                     </div>
                   </div>
 

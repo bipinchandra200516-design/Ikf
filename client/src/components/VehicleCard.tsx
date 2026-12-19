@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   MapPin, Camera,
-  Eye, Heart, BadgeCheck, Gavel, Phone
+  Eye, Heart, BadgeCheck, Gavel, Phone, Clock
 } from 'lucide-react';
 import { PublicVehicle, VehicleCategory } from '../types';
 
@@ -155,15 +155,18 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onViewDetails
             </div>
           </div>
 
-          {/* Branch Location Pill */}
-          <div className="mt-3 text-xs text-slate-600 space-y-1">
-            <div className="flex items-center gap-1.5 truncate">
+          {/* Yard Name & Aging Row */}
+          <div className="mt-3 text-xs text-slate-600 space-y-1.5">
+            <div className="flex items-center gap-1.5 truncate" title={vehicle.yard_name || 'Designated Yard'}>
               <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span className="font-semibold text-slate-800 truncate">{vehicle.branch_location || 'Telangana'}</span>
+              <span className="font-semibold text-slate-800 truncate">{vehicle.yard_name || 'Designated Yard'}</span>
             </div>
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-[10px] text-slate-400 font-medium">Direct Contact:</span>
+            <div className="flex items-center justify-between pt-0.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-lg">
+                <Clock className="w-3 h-3 text-amber-600" />
+                <span>Aging: {vehicle.aging_days ?? 0} Days</span>
+              </span>
               <a
                 href={`tel:${vehicle.yard_contact_number || '9848565877'}`}
                 onClick={(e) => e.stopPropagation()}

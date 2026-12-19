@@ -55,7 +55,7 @@ const DEFAULT_SETTINGS = {
   address: 'AutoHub Pan-India Yard & Branch Network',
   default_price_label: 'Price',
   public_show_registration: true,
-  public_show_yard_name: false,
+  public_show_yard_name: true,
   hero_headline: 'Pre-Owned & Commercial Vehicle Inventory',
   hero_subtext: 'Direct purchases and open bidding powered by AutoHub Marketplace.'
 };
@@ -410,6 +410,7 @@ class AutoHubDatabase {
     let changed = false;
     const needsV4 = !this.data.db_version || this.data.db_version < 4;
     const needsV5 = !this.data.db_version || this.data.db_version < 5;
+    const needsV7 = !this.data.db_version || this.data.db_version < 7;
 
     if (needsV4 || needsV5) {
       const bundledDbPath = path.join(__dirname, 'data', 'autohub_db.json');
@@ -436,15 +437,15 @@ class AutoHubDatabase {
             }
             console.log(`[AutoHub DB] Synced ${addedImgs} newly extracted vehicle photos (v5)`);
           }
-          this.data.db_version = 6;
+          this.data.db_version = 7;
           changed = true;
         } catch (err) {
           console.error('[AutoHub DB] Failed to sync inventory:', err);
         }
       }
     }
-    if (!this.data.db_version || this.data.db_version < 6) {
-      this.data.db_version = 6;
+    if (needsV7) {
+      this.data.db_version = 7;
       changed = true;
     }
     if (this.data.settings) {
@@ -456,8 +457,8 @@ class AutoHubDatabase {
         this.data.settings.whatsapp_number = '919848565877';
         changed = true;
       }
-      if (this.data.settings.public_show_yard_name !== false) {
-        this.data.settings.public_show_yard_name = false;
+      if (this.data.settings.public_show_yard_name !== true) {
+        this.data.settings.public_show_yard_name = true;
         changed = true;
       }
       if (typeof this.data.settings.hero_headline === 'string' && /certified/i.test(this.data.settings.hero_headline)) {
@@ -492,10 +493,12 @@ class AutoHubDatabase {
         }
         if (typeof v.public_description === 'string') {
           let cleanedDesc = v.public_description.replace(/\bCertified\s+/gi, '');
-          if (v.yard_name && cleanedDesc.includes(v.yard_name)) {
-            cleanedDesc = cleanedDesc.replace(` / ${v.yard_name}`, '').replace(v.yard_name, '');
+          if (v.branch_location && v.yard_name) {
+            cleanedDesc = cleanedDesc.replace(
+              new RegExp(`located at\\s+${v.branch_location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+branch`, 'i'),
+              `located at ${v.yard_name}`
+            );
           }
-          cleanedDesc = cleanedDesc.replace(/\s+\/\s+\./g, '.').replace(/\s{2,}/g, ' ').trim();
           if (cleanedDesc !== v.public_description) {
             v.public_description = cleanedDesc;
             changed = true;
@@ -630,9 +633,11 @@ class AutoHubDatabase {
       list = list.filter(v => v.make && v.make.toLowerCase().includes(params.make.toLowerCase()));
     }
 
-    // Filter by branch
-    if (params.branch) {
-      list = list.filter(v => v.branch_location && v.branch_location.toLowerCase().includes(params.branch.toLowerCase()));
+    // Filter by yard name (supports legacy branch query param cleanly)
+    const yardQuery = params.yard || params.branch;
+    if (yardQuery) {
+      const yq = String(yardQuery).toLowerCase();
+      list = list.filter(v => v.yard_name && v.yard_name.toLowerCase().includes(yq));
     }
 
     // Filter by min price
@@ -667,10 +672,10 @@ class AutoHubDatabase {
         const modelMatch = v.model && v.model.toLowerCase().includes(q);
         const descMatch = v.original_vehicle_description && v.original_vehicle_description.toLowerCase().includes(q);
         const publicDescMatch = v.public_description && v.public_description.toLowerCase().includes(q);
-        const branchMatch = v.branch_location && v.branch_location.toLowerCase().includes(q);
+        const yardMatch = v.yard_name && v.yard_name.toLowerCase().includes(q);
         const regMatch = settings.public_show_registration && v.registration_number && v.registration_number.toLowerCase().includes(q);
         const idMatch = v.id && v.id.toLowerCase().includes(q);
-        return makeMatch || modelMatch || descMatch || publicDescMatch || branchMatch || regMatch || idMatch;
+        return makeMatch || modelMatch || descMatch || publicDescMatch || yardMatch || regMatch || idMatch;
       });
     }
 
@@ -794,8 +799,9 @@ class AutoHubDatabase {
       price: numericPrice,
       base_price: v.source_price || v.public_listing_price || 0,
       price_label: cleanPriceLabel,
-      branch_location: v.branch_location || 'Branch Office',
-      yard_name: null,
+      branch_location: '',
+      yard_name: v.yard_name || 'Designated Yard',
+      aging_days: v.internal_aging_days ?? v.aging_days ?? 0,
       yard_contact_number: v.internal_yard_contact || v.yard_contact_number || settings.phone || '9848565877',
       chassis_number: v.internal_chassis_number || v.chasis_number || '',
       engine_number: v.internal_engine_number || v.engine_number || '',
@@ -996,7 +1002,7 @@ class AutoHubDatabase {
     const allowedUpdates = [
       'source_loan_id', 'make', 'model', 'variant', 'public_listing_price', 'public_price_label',
       'public_description', 'publication_status', 'availability_status',
-      'branch_location', 'yard_name', 'registration_number', 'manufacturing_year',
+      'branch_location', 'yard_name', 'internal_aging_days', 'registration_number', 'manufacturing_year',
       'vehicle_category', 'source_sale_status'
     ];
 

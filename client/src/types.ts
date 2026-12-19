@@ -30,6 +30,7 @@ export interface PublicVehicle {
   price_label: string;
   branch_location: string;
   yard_name: string | null;
+  aging_days?: number;
   yard_contact_number: string;
   chassis_number?: string;
   engine_number?: string;

@@ -643,7 +643,7 @@ app.post('/api/admin/import/execute', authenticateAdmin, uploadExcel.single('fil
           internal_seized_on: record.internal_seized_on,
           publication_status: publicationStatus,
           availability_status: record.target_availability_status,
-          public_description: `${record.vehicle_category} - ${record.original_vehicle_description} located at ${record.branch_location}.`,
+          public_description: `${record.vehicle_category} - ${record.original_vehicle_description} located at ${record.yard_name || 'Designated Yard'}.`,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         };

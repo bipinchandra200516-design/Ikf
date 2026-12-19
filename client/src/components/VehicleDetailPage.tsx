@@ -346,8 +346,8 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   <strong className="text-sm font-black text-slate-800">{vehicle.manufacturing_year}</strong>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Variant / Spec</span>
-                  <strong className="text-sm font-black text-slate-800 truncate block">{vehicle.variant || 'Standard'}</strong>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Aging</span>
+                  <strong className="text-sm font-black text-amber-700">{vehicle.aging_days ?? 0} Days</strong>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Registration</span>
@@ -356,15 +356,15 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   </strong>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Branch Location</span>
-                  <strong className="text-sm font-black text-slate-800 truncate block">
-                    {vehicle.branch_location || 'Telangana'}
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Yard Name</span>
+                  <strong className="text-sm font-black text-slate-800 truncate block" title={vehicle.yard_name || 'Designated Yard'}>
+                    {vehicle.yard_name || 'Designated Yard'}
                   </strong>
                 </div>
               </div>
             </div>
 
-            {/* Branch Location Information Card */}
+            {/* Yard Information Card */}
             <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 sm:p-7 shadow-card space-y-4">
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
@@ -372,13 +372,13 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300 block">
-                    Designated Regional Branch
+                    Parking Yard
                   </span>
                   <h3 className="text-lg font-heading font-black text-white mt-0.5">
-                    {vehicle.branch_location} Branch
+                    {vehicle.yard_name || 'Designated Yard'}
                   </h3>
                   <p className="text-xs text-slate-200 mt-2 leading-relaxed">
-                    Buyers are invited to physically inspect the unit at our <strong>{vehicle.branch_location} branch</strong> in Telangana. Verify engine serials, chassis embossing, and tire condition prior to finalizing settlement.
+                    Buyers are invited to physically inspect the unit at <strong>{vehicle.yard_name || 'Designated Yard'}</strong>. Verify engine serials, chassis embossing, and tire condition prior to finalizing settlement.
                   </p>
 
                   <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
@@ -433,9 +433,9 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
 
                 <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
-                    Category Type
+                    Yard Aging (Days)
                   </span>
-                  <strong className="text-slate-800 text-xs">{vehicle.vehicle_category}</strong>
+                  <strong className="text-slate-800 text-xs">{vehicle.aging_days ?? 0} Days</strong>
                 </div>
 
                 <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">

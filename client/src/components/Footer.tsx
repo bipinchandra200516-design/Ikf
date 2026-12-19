@@ -70,7 +70,7 @@ const STEPS = [
     num: '01',
     icon: Search,
     title: 'Browse & Filter',
-    desc: 'Search by make, model, category, or branch. Use filters to narrow down units matching your exact need.',
+    desc: 'Search by make, model, category, or yard. Use filters to narrow down units matching your exact need.',
     color: 'text-blue-500',
     bg: 'bg-blue-50',
     accent: '#3B82F6',

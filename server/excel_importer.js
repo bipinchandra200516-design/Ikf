@@ -249,7 +249,7 @@ export function validateAndPreview(parsedData, existingVehicles, statusMappings)
     const loanBranch = String(row['LOAN_BRANCH'] || '').trim();
     const loanId = String(row['LOAN_ID'] || '').trim();
     const customerName = String(row['CUSTOMER_NAME'] || '').trim();
-    const agingDaysRaw = row['Aging_Days'];
+    const agingDaysRaw = row['Aging_Days'] ?? row['Aging'] ?? row['Aging Days'] ?? row['AGING_DAYS'];
     const soldData = String(row['Sold Data'] ?? row['Sold Data '] ?? '').trim();
     const rawPrice = row['B>Prices'];
     const rawCategory = row['LOAN_PRODUCT'];
@@ -261,7 +261,7 @@ export function validateAndPreview(parsedData, existingVehicles, statusMappings)
     const rawPic = String(row['PIC'] ?? row['pic'] ?? '').trim();
     const seizedOnRaw = row['Seized On'];
     const yardContactNo = String(row['YardContactNo'] || '').trim();
-    const yardName = String(row['Yard Name'] || '').trim();
+    const yardName = String(row['Yard Name'] ?? row['YardName'] ?? '').trim();
 
     // 1. Category validation
     const normalizedCat = normalizeCategory(rawCategory);

@@ -84,6 +84,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     public_price_label: 'Price',
     branch_location: '',
     yard_name: '',
+    internal_aging_days: '',
     internal_yard_contact: '9848565877',
     source_loan_id: '',
     internal_customer_name: '',
@@ -373,6 +374,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
         manufacturing_year: Number(drawerVehicle.manufacturing_year),
         branch_location: drawerVehicle.branch_location,
         yard_name: drawerVehicle.yard_name,
+        internal_aging_days: Number(drawerVehicle.internal_aging_days) || 0,
         registration_number: drawerVehicle.registration_number,
         vehicle_category: drawerVehicle.vehicle_category,
       });
@@ -536,6 +538,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
         internal_chassis_number: newVehicle.internal_chassis_number.trim(),
         internal_engine_number: newVehicle.internal_engine_number.trim(),
         manufacturing_year: Number(newVehicle.manufacturing_year) || new Date().getFullYear(),
+        internal_aging_days: Number(newVehicle.internal_aging_days) || 0,
         source_price: Number(newVehicle.source_price) || Number(newVehicle.public_listing_price) || 0,
         public_listing_price: Number(newVehicle.public_listing_price) || Number(newVehicle.source_price) || 0,
         public_description: newVehicle.public_description.trim(),
@@ -1529,7 +1532,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                         <th className="py-3.5 px-4">Year</th>
                         <th className="py-3.5 px-4">Source Price (B&gt;Prices)</th>
                         <th className="py-3.5 px-4">Public Price</th>
-                        <th className="py-3.5 px-4">Location</th>
+                        <th className="py-3.5 px-4">Yard Name</th>
+                        <th className="py-3.5 px-4">Aging</th>
                         <th className="py-3.5 px-4">Publication</th>
                         <th className="py-3.5 px-4">Availability</th>
                         <th className="py-3.5 px-4 text-right">Actions</th>
@@ -1538,7 +1542,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     <tbody className="divide-y divide-slate-100">
                       {vehicles.length === 0 ? (
                         <tr>
-                          <td colSpan={11} className="py-12 text-center text-slate-400">
+                          <td colSpan={12} className="py-12 text-center text-slate-400">
                             No vehicle records match query.
                           </td>
                         </tr>
@@ -1595,8 +1599,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                               {formatPrice(v.public_listing_price)}
                             </td>
 
-                            <td className="py-3 px-4 text-slate-600 text-[11px]">
-                              <div className="font-semibold text-slate-800">{v.branch_location}</div>
+                            <td className="py-3 px-4 text-slate-600 text-[11px] max-w-[180px]">
+                              <div className="font-semibold text-slate-800 truncate" title={v.yard_name || ''}>
+                                {v.yard_name || 'N/A'}
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <span className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[11px] whitespace-nowrap">
+                                {v.internal_aging_days ?? 0} Days
+                              </span>
                             </td>
 
                             <td className="py-3 px-4">
@@ -1764,7 +1776,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
                           <div className="mt-2 text-xs text-slate-500 space-y-0.5">
                             <div>Loan No (Excel): <strong className="text-blue-700 font-mono font-bold">{v.source_loan_id || 'N/A'}</strong></div>
-                            <div>Branch: <strong className="text-slate-700">{v.branch_location}</strong></div>
+                            <div className="truncate" title={v.yard_name || ''}>Yard: <strong className="text-slate-700">{v.yard_name || 'N/A'}</strong></div>
+                            <div>Aging: <strong className="text-amber-700">{v.internal_aging_days ?? 0} Days</strong></div>
                           </div>
                         </div>
 
@@ -3235,26 +3248,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     </div>
                   </div>
 
-                  {/* Branch & Yard */}
+                  {/* Yard & Aging */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">Loan Branch / Hub Location</label>
-                      <input
-                        type="text"
-                        value={drawerVehicle.branch_location || ''}
-                        onChange={(e) => setDrawerVehicle({ ...drawerVehicle, branch_location: e.target.value })}
-                        placeholder="e.g. Jaipur Central"
-                        className="w-full p-2.5 border rounded-2xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-700 block mb-1">Logistics Yard Name</label>
+                      <label className="font-bold text-slate-700 block mb-1">Yard Name</label>
                       <input
                         type="text"
                         value={drawerVehicle.yard_name || ''}
                         onChange={(e) => setDrawerVehicle({ ...drawerVehicle, yard_name: e.target.value })}
-                        placeholder="e.g. Transport Nagar Yard"
+                        placeholder="e.g. Shriram Automall Karimnagar"
                         className="w-full p-2.5 border rounded-2xl"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Aging (Days)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={drawerVehicle.internal_aging_days ?? 0}
+                        onChange={(e) => setDrawerVehicle({ ...drawerVehicle, internal_aging_days: Number(e.target.value) })}
+                        placeholder="e.g. 22"
+                        className="w-full p-2.5 border rounded-2xl font-mono"
                       />
                     </div>
                   </div>
@@ -3826,42 +3840,43 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 </div>
               </div>
 
-              {/* SECTION 3: Branch & Yard Location */}
+              {/* SECTION 3: Yard & Contact */}
               <div className="space-y-3">
                 <div className="flex items-center space-x-2 pb-1.5 border-b border-slate-100">
                   <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center">3</span>
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                    Branch & Yard Inspection Location
+                    Yard Name, Aging &amp; Contact
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                      Loan Branch Location *
+                      Yard Name *
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Jaipur Central, Delhi West, Lucknow"
-                      value={newVehicle.branch_location}
-                      onChange={(e) => setNewVehicle({ ...newVehicle, branch_location: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500"
-                    />
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">Where customer visits to purchase</span>
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                      Yard Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Central Yard, Shree Yard"
+                      placeholder="e.g. Shriram Automall, SR Parking Yard"
                       value={newVehicle.yard_name}
                       onChange={(e) => setNewVehicle({ ...newVehicle, yard_name: e.target.value })}
                       className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500"
                     />
                     <span className="text-[10px] text-slate-400 mt-0.5 block">Physical parking depot</span>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                      Aging (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="e.g. 22"
+                      value={newVehicle.internal_aging_days}
+                      onChange={(e) => setNewVehicle({ ...newVehicle, internal_aging_days: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold font-mono focus:bg-white focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <span className="text-[10px] text-slate-400 mt-0.5 block">Days in yard inventory</span>
                   </div>
 
                   <div>

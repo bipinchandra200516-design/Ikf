@@ -232,7 +232,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                       setSearch(e.target.value);
                       setCurrentPage(1);
                     }}
-                    placeholder="Make, model, branch..."
+                    placeholder="Make, model, yard..."
                     className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -279,12 +279,12 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                 </div>
               </div>
 
-              {/* Branch Filter */}
+              {/* Yard Filter */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">Branch / Location</label>
+                <label className="text-xs font-bold text-slate-700 block">Yard Name</label>
                 <input
                   type="text"
-                  placeholder="e.g. Uppal, Nalgonda..."
+                  placeholder="e.g. Shriram, Miryalaguda..."
                   value={branch}
                   onChange={(e) => {
                     setBranch(e.target.value);
@@ -471,13 +471,13 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
               </div>
             </div>
 
-            {/* Branch & Year on Mobile */}
+            {/* Yard & Year on Mobile */}
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 block">Branch / Location</label>
+                <label className="text-xs font-bold text-slate-700 block">Yard Name</label>
                 <input
                   type="text"
-                  placeholder="e.g. Uppal..."
+                  placeholder="e.g. Shriram..."
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50"
