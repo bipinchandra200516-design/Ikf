@@ -137,7 +137,7 @@ export const Hero: React.FC<HeroProps> = ({ settings, totalVehicles = 0, onSearc
         {/* Main Headline */}
         <div className="text-center max-w-4xl mx-auto animate-fade-in-up delay-100">
           <h1 className="font-heading font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-white leading-[1.2] sm:leading-[1.15]">
-            Find &amp; Purchase Certified{' '}
+            Find &amp; Purchase{' '}
             <br className="hidden sm:inline" />
             <span className="hero-word-container inline-block">
               <span

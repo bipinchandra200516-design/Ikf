@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, MapPin, Phone, 
   Share2, ShieldCheck, ChevronLeft, ChevronRight, Check, AlertCircle,
-  Camera, CheckCircle, Send, Car, Truck, Tractor, HardHat, BadgeCheck, X, ZoomIn
+  Camera, CheckCircle, Send, Car, Truck, Tractor, HardHat, BadgeCheck, X, ZoomIn, Gavel, MessageSquare
 } from 'lucide-react';
 import { PublicVehicle, DealershipSettings, VehicleCategory } from '../types';
 import { fetchPublicVehicleById, fetchSimilarVehicles, submitCustomerEnquiry } from '../services/api';
@@ -30,7 +30,9 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
   const [copiedShare, setCopiedShare] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  // Enquiry Form State
+  // Bid & Enquiry Form State
+  const [actionTab, setActionTab] = useState<'bid' | 'enquiry'>('bid');
+  const [bidAmount, setBidAmount] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [customerNotes, setCustomerNotes] = useState<string>('');
@@ -42,6 +44,8 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
     setLoading(true);
     setActiveImageIndex(0);
     setLightboxOpen(false);
+    setActionTab('bid');
+    setBidAmount('');
     setEnquirySuccess(null);
     setEnquiryError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -53,6 +57,9 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
       .then(([veh, similar]) => {
         setVehicle(veh);
         setSimilarVehicles(similar);
+        if (veh && veh.price > 0) {
+          setBidAmount(String(veh.price));
+        }
       })
       .catch((err) => {
         console.error('Failed to load vehicle details', err);
@@ -66,7 +73,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
     if (navigator.share && vehicle) {
       navigator.share({
         title: `${vehicle.make} ${vehicle.model} - AutoHub`,
-        text: `Check out this verified ${vehicle.make} ${vehicle.model} (${vehicle.manufacturing_year}) at AutoHub Yard!`,
+        text: `Check out this verified ${vehicle.make} ${vehicle.model} (${vehicle.manufacturing_year}) at AutoHub!`,
         url: window.location.href,
       }).catch(() => {});
     } else {
@@ -74,6 +81,12 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2000);
     }
+  };
+
+  const handleIncrementBid = (delta: number) => {
+    const base = vehicle?.price && vehicle.price > 0 ? vehicle.price : 0;
+    const current = Number(bidAmount) || base;
+    setBidAmount(String(current + delta));
   };
 
   const handleEnquirySubmit = async (e: React.FormEvent) => {
@@ -90,21 +103,49 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
       return;
     }
 
+    let numericBid: number | undefined = undefined;
+    if (actionTab === 'bid') {
+      numericBid = Number(bidAmount);
+      if (isNaN(numericBid) || numericBid <= 0) {
+        setEnquiryError('Please enter a valid numeric bid amount');
+        return;
+      }
+      if (vehicle && vehicle.price > 0 && numericBid < vehicle.price) {
+        setEnquiryError(`Your bid of ₹${numericBid.toLocaleString('en-IN')} cannot be less than ₹${vehicle.price.toLocaleString('en-IN')}`);
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
       const res = await submitCustomerEnquiry({
         vehicle_id: vehicle?.id,
         customer_name: customerName,
         phone_number: customerPhone,
-        message: customerNotes.trim() || `Inquiry for direct purchase of ${vehicle?.make} ${vehicle?.model} (${vehicle?.registration_number || ''}).`
+        bid_price: numericBid,
+        message: customerNotes.trim() || (
+          numericBid
+            ? `I would like to place a bid of ₹${numericBid.toLocaleString('en-IN')} on ${vehicle?.make} ${vehicle?.model} (${vehicle?.registration_number || ''}). Please register my bid.`
+            : `Inquiry for direct purchase of ${vehicle?.make} ${vehicle?.model} (${vehicle?.registration_number || ''}).`
+        )
       });
 
-      setEnquirySuccess(res.message || 'Your enquiry has been received! The yard team will contact you shortly.');
+      setEnquirySuccess(
+        res.message ||
+        (numericBid
+          ? `Bid of ₹${numericBid.toLocaleString('en-IN')} placed successfully! Our team will contact you shortly.`
+          : 'Your enquiry has been received! Our team will contact you shortly.')
+      );
       setCustomerName('');
       setCustomerPhone('');
       setCustomerNotes('');
+      if (vehicle && vehicle.price > 0) {
+        setBidAmount(String(vehicle.price));
+      } else {
+        setBidAmount('');
+      }
     } catch (err: any) {
-      setEnquiryError(err.message || 'Failed to submit enquiry. Please try again or call the yard directly.');
+      setEnquiryError(err.message || 'Failed to submit. Please try again or call directly.');
     } finally {
       setSubmitting(false);
     }
@@ -315,15 +356,15 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   </strong>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Yard Location</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Branch Location</span>
                   <strong className="text-sm font-black text-slate-800 truncate block">
-                    {vehicle.yard_name || vehicle.branch_location}
+                    {vehicle.branch_location || 'Telangana'}
                   </strong>
                 </div>
               </div>
             </div>
 
-            {/* Yard & Location Information Card */}
+            {/* Branch Location Information Card */}
             <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 sm:p-7 shadow-card space-y-4">
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
@@ -331,19 +372,19 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300 block">
-                    Designated Regional Depot
+                    Designated Regional Branch
                   </span>
                   <h3 className="text-lg font-heading font-black text-white mt-0.5">
-                    {vehicle.branch_location} Branch & Depot
+                    {vehicle.branch_location} Branch
                   </h3>
                   <p className="text-xs text-slate-200 mt-2 leading-relaxed">
-                    Buyers are invited to physically inspect the unit at <strong>{vehicle.yard_name || 'Designated Yard'}</strong> in Telangana. Verify engine serials, chassis embossing, and tire condition prior to finalizing settlement.
+                    Buyers are invited to physically inspect the unit at our <strong>{vehicle.branch_location} branch</strong> in Telangana. Verify engine serials, chassis embossing, and tire condition prior to finalizing settlement.
                   </p>
 
                   <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Yard Staff Direct Contact
+                        Sales Team Direct Contact
                       </span>
                       <strong className="text-sm font-mono text-emerald-400 font-black">
                         📞 {yardPhone}
@@ -355,7 +396,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
                     >
                       <Phone className="w-3.5 h-3.5" />
-                      <span>Call Yard Staff</span>
+                      <span>Call Sales Team</span>
                     </a>
                   </div>
                 </div>
@@ -433,24 +474,32 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   {formatPrice(vehicle.price)}
                 </div>
                 <p className="text-xs text-slate-500 font-medium mt-1">
-                  Available for direct physical inspection and purchase at the designated yard.
+                  {vehicle.price > 0
+                    ? 'Available for bidding and direct purchase upon physical inspection.'
+                    : 'Price is kept as NA — submit your bid offer or send an enquiry below.'}
                 </p>
               </div>
             </div>
 
-            {/* Direct Yard Enquiry Box */}
+            {/* Place a Bid & Direct Enquiry Box */}
             <div id="enquiry-section" className="bg-[#0B192C] text-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-800 space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center">
-                    <Phone className="w-5 h-5 text-emerald-400" />
+                    {actionTab === 'bid' ? (
+                      <Gavel className="w-5 h-5 text-emerald-400" />
+                    ) : (
+                      <Phone className="w-5 h-5 text-emerald-400" />
+                    )}
                   </div>
                   <div>
                     <h3 className="font-heading font-black text-base text-white">
-                      Direct Yard Purchase & Enquiry
+                      {actionTab === 'bid' ? 'Place Your Bid Offer' : 'Direct Purchase & Enquiry'}
                     </h3>
                     <p className="text-[10px] text-slate-400">
-                      Connect Directly with Yard Personnel
+                      {actionTab === 'bid'
+                        ? 'Submit your quote directly to our team'
+                        : 'Connect directly with our branch team'}
                     </p>
                   </div>
                 </div>
@@ -460,31 +509,62 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 </span>
               </div>
 
-              {/* Direct Yard Hotline */}
+              {/* Action Tab Switcher: Bid vs Enquiry */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionTab('bid');
+                    setEnquiryError(null);
+                  }}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition ${
+                    actionTab === 'bid'
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Gavel className="w-3.5 h-3.5" />
+                  <span>Place a Bid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionTab('enquiry');
+                    setEnquiryError(null);
+                  }}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition ${
+                    actionTab === 'enquiry'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Send Enquiry</span>
+                </button>
+              </div>
+
+              {/* Direct Branch Hotline */}
               <a
                 href={`tel:${yardPhone}`}
-                className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/20 active:scale-98 flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs tracking-wider transition active:scale-98 flex items-center justify-center gap-2"
               >
-                <Phone className="w-4 h-4" />
-                <span>Call Yard Directly: {yardPhone}</span>
+                <Phone className="w-4 h-4 text-emerald-400" />
+                <span>Call Direct Hotline: {yardPhone}</span>
               </a>
-
-              <div className="relative flex items-center justify-center">
-                <div className="border-t border-white/10 w-full" />
-                <span className="bg-[#0B192C] px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider">or send enquiry</span>
-              </div>
 
               {enquirySuccess ? (
                 <div className="p-5 bg-emerald-950/80 border border-emerald-500/40 rounded-2xl text-center space-y-3">
                   <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto" />
-                  <h4 className="font-bold text-white text-base">Enquiry Received!</h4>
+                  <h4 className="font-bold text-white text-base">
+                    {actionTab === 'bid' ? 'Bid Submitted!' : 'Enquiry Received!'}
+                  </h4>
                   <p className="text-xs text-emerald-200 leading-relaxed">{enquirySuccess}</p>
                   <button
                     type="button"
                     onClick={() => setEnquirySuccess(null)}
                     className="text-xs font-bold text-cyan-300 hover:underline pt-2 block mx-auto"
                   >
-                    Send another enquiry
+                    Submit another {actionTab === 'bid' ? 'bid' : 'enquiry'}
                   </button>
                 </div>
               ) : (
@@ -493,6 +573,54 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                     <div className="p-3 bg-rose-950/90 border border-rose-500/60 rounded-xl text-rose-300 text-xs flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>{enquiryError}</span>
+                    </div>
+                  )}
+
+                  {/* Bid Amount Section */}
+                  {actionTab === 'bid' && (
+                    <div className="p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                          Your Bid Amount (₹) <span className="text-rose-400">*</span>
+                        </label>
+                        {bidAmount && Number(bidAmount) > 0 && (
+                          <span className="text-xs font-black font-mono text-emerald-400">
+                            ₹{Number(bidAmount).toLocaleString('en-IN')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="relative">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                        <input
+                          type="number"
+                          required
+                          min={vehicle.price > 0 ? vehicle.price : 1}
+                          step={500}
+                          placeholder={vehicle.price > 0 ? String(vehicle.price) : 'Enter your bid amount'}
+                          value={bidAmount}
+                          onChange={(e) => setBidAmount(e.target.value)}
+                          className="w-full h-11 pl-8 pr-3.5 bg-slate-800 border border-slate-700 rounded-xl text-white text-sm font-mono font-bold placeholder:text-slate-500 placeholder:font-sans focus:outline-none focus:border-emerald-400"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: '+₹10k', val: 10000 },
+                          { label: '+₹25k', val: 25000 },
+                          { label: '+₹50k', val: 50000 },
+                          { label: '+₹1L', val: 100000 },
+                        ].map((inc) => (
+                          <button
+                            key={inc.val}
+                            type="button"
+                            onClick={() => handleIncrementBid(inc.val)}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold transition active:scale-95"
+                          >
+                            {inc.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
 
@@ -521,7 +649,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                     <div>
                       <textarea
                         rows={2}
-                        placeholder="Notes or questions for the yard..."
+                        placeholder="Notes or preferred inspection date..."
                         value={customerNotes}
                         onChange={(e) => setCustomerNotes(e.target.value)}
                         className="w-full p-3 bg-slate-800/90 border border-slate-700 rounded-xl text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
@@ -532,14 +660,23 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-wider transition shadow-lg shadow-blue-500/20 active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className={`w-full h-12 rounded-xl text-white font-black text-xs uppercase tracking-wider transition shadow-lg active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2 ${
+                      actionTab === 'bid'
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-500/20'
+                        : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-500/20'
+                    }`}
                   >
                     {submitting ? (
-                      <span>Sending Enquiry...</span>
+                      <span>{actionTab === 'bid' ? 'Submitting Bid...' : 'Sending Enquiry...'}</span>
+                    ) : actionTab === 'bid' ? (
+                      <>
+                        <Gavel className="w-4 h-4" />
+                        <span>Submit Bid Offer</span>
+                      </>
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        <span>Send Yard Enquiry</span>
+                        <span>Send Direct Enquiry</span>
                       </>
                     )}
                   </button>
@@ -590,10 +727,10 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
 
         <a
           href="#enquiry-section"
-          className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center gap-2 shadow-md active:scale-95"
+          className="h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-2 shadow-md active:scale-95"
         >
-          <Phone className="w-4 h-4" />
-          <span>Contact Yard Now</span>
+          <Gavel className="w-4 h-4" />
+          <span>Place Bid / Enquire</span>
         </a>
       </div>
 

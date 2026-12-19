@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import xlsx from 'xlsx';
+import crypto from 'crypto';
 
 import { db, CATEGORY_FALLBACK_IMAGES } from './db.js';
 import {
@@ -76,8 +77,8 @@ const uploadExcel = multer({
 const diskPhotoStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOADS_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `veh-photo-${Date.now()}-${Math.floor(Math.random() * 10000)}${ext}`);
+    const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+    cb(null, `veh-photo-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`);
   }
 });
 const uploadPhoto = multer({
@@ -369,33 +370,56 @@ app.delete('/api/admin/vehicles/:id', authenticateAdmin, (req, res) => {
   }
 });
 
-// Upload manual photo for a vehicle
-app.post('/api/admin/vehicles/:id/images', authenticateAdmin, uploadPhoto.single('photo'), (req, res) => {
-  try {
-    const vehicleId = req.params.id;
-    const v = db.getVehicleByIdAdmin(vehicleId);
-    if (!v) {
-      return res.status(404).json({ error: 'Vehicle not found' });
-    }
+// Upload manual photo(s) for a vehicle (supports single file, multi-file, or URL)
+app.post(
+  '/api/admin/vehicles/:id/images',
+  authenticateAdmin,
+  uploadPhoto.fields([
+    { name: 'photo', maxCount: 1 },
+    { name: 'photos', maxCount: 20 }
+  ]),
+  (req, res) => {
+    try {
+      const vehicleId = req.params.id;
+      const v = db.getVehicleByIdAdmin(vehicleId);
+      if (!v) {
+        return res.status(404).json({ error: 'Vehicle not found' });
+      }
 
-    let imageUrl = '';
-    if (req.file) {
-      // Local uploaded file
-      imageUrl = `/uploads/${req.file.filename}`;
-    } else if (req.body.imageUrl) {
-      imageUrl = req.body.imageUrl.trim();
-    } else {
+      const uploadedFiles = [
+        ...((req.files && req.files.photo) || []),
+        ...((req.files && req.files.photos) || [])
+      ];
+
+      const isPrimary = req.body.isPrimary === 'true' || req.body.isPrimary === true;
+
+      if (uploadedFiles.length > 0) {
+        const createdImages = uploadedFiles.map((file, idx) =>
+          db.addVehicleImage(vehicleId, `/uploads/${file.filename}`, isPrimary && idx === 0)
+        );
+        return res.status(201).json({
+          ...createdImages[0],
+          uploadedCount: createdImages.length,
+          images: createdImages
+        });
+      }
+
+      if (req.body.imageUrl && req.body.imageUrl.trim()) {
+        const created = db.addVehicleImage(vehicleId, req.body.imageUrl.trim(), isPrimary);
+        return res.status(201).json({
+          ...created,
+          uploadedCount: 1,
+          images: [created]
+        });
+      }
+
       return res.status(400).json({ error: 'No image file or URL provided' });
+    } catch (err) {
+      console.error('Image upload error:', err);
+      res.status(500).json({ error: 'Failed to attach image' });
     }
-
-    const isPrimary = req.body.isPrimary === 'true' || req.body.isPrimary === true;
-    const created = db.addVehicleImage(vehicleId, imageUrl, isPrimary);
-    res.status(201).json(created);
-  } catch (err) {
-    console.error('Image upload error:', err);
-    res.status(500).json({ error: 'Failed to attach image' });
   }
-});
+);
 
 // Set vehicle primary image
 app.put('/api/admin/vehicles/:id/images/:imageId/primary', authenticateAdmin, (req, res) => {

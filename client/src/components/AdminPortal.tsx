@@ -1,24 +1,24 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { 
-  Lock, LayoutDashboard, Database, UploadCloud, MessageSquare, 
-  Settings, LogOut, CheckCircle2, AlertCircle, Eye, EyeOff, 
-  Trash2, Edit3, ImagePlus, FileSpreadsheet, Download, RefreshCw, 
+import {
+  Lock, LayoutDashboard, Database, UploadCloud, MessageSquare,
+  Settings, LogOut, CheckCircle2, AlertCircle, Eye, EyeOff,
+  Trash2, Edit3, ImagePlus, FileSpreadsheet, Download, RefreshCw,
   Search, X, ShieldAlert, ArrowRight, Star,
   AlertTriangle, ExternalLink, Check,
   Copy, Sparkles, Activity, Menu, Images, ChevronDown, ZoomIn, PlusCircle,
   Grid, List, Link as LinkIcon, Car, Plus, Archive, Calendar, Filter, Phone, Mail
 } from 'lucide-react';
-import { 
-  AdminVehicle, DashboardStats, ValidationReport, ImportRecord, 
+import {
+  AdminVehicle, DashboardStats, ValidationReport, ImportRecord,
   Enquiry, DealershipSettings, StatusMapping, VehicleCategory, AvailabilityStatus, PublicationStatus,
   ArchiveRecord, ArchiveResponse
 } from '../types';
-import { 
-  adminLogin, adminVerifyMe, removeToken, getToken, 
-  fetchDashboardStats, fetchAdminVehicles, fetchAdminVehicleById, updateAdminVehicle, 
-  createAdminVehicle, deleteAdminVehicle, uploadVehiclePhoto, deleteVehiclePhoto, setPrimaryVehiclePhoto, previewSpreadsheet, 
-  executeSpreadsheetImport, fetchPhotoImportStatus, PhotoImportStatus, fetchImportHistory, fetchAdminEnquiries, 
-  updateAdminEnquiry, fetchAdminSettings, updateAdminSettings, 
+import {
+  adminLogin, adminVerifyMe, removeToken, getToken,
+  fetchDashboardStats, fetchAdminVehicles, fetchAdminVehicleById, updateAdminVehicle,
+  createAdminVehicle, deleteAdminVehicle, uploadVehiclePhoto, deleteVehiclePhoto, setPrimaryVehiclePhoto, previewSpreadsheet,
+  executeSpreadsheetImport, fetchPhotoImportStatus, PhotoImportStatus, fetchImportHistory, fetchAdminEnquiries,
+  updateAdminEnquiry, fetchAdminSettings, updateAdminSettings,
   fetchStatusMappings, updateStatusMappings,
   fetchArchiveRecords, downloadArchiveExcel, downloadLeadsExcel
 } from '../services/api';
@@ -94,7 +94,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   };
   const [createVehicleModalOpen, setCreateVehicleModalOpen] = useState(false);
   const [newVehicle, setNewVehicle] = useState(initialNewVehicle);
-  const [createPhotoFile, setCreatePhotoFile] = useState<File | null>(null);
+  const [createPhotoFiles, setCreatePhotoFiles] = useState<File[]>([]);
   const [createPhotoUrl, setCreatePhotoUrl] = useState('');
   const [createPhotoMode, setCreatePhotoMode] = useState<'file' | 'url'>('file');
   const [createVehicleLoading, setCreateVehicleLoading] = useState(false);
@@ -109,7 +109,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
   // Photo upload in drawer
   const [drawerUploadMode, setDrawerUploadMode] = useState<'file' | 'url'>('file');
-  const [drawerUploadFile, setDrawerUploadFile] = useState<File | null>(null);
+  const [drawerUploadFiles, setDrawerUploadFiles] = useState<File[]>([]);
   const [drawerUploadUrl, setDrawerUploadUrl] = useState('');
   const [drawerUploadPrimary, setDrawerUploadPrimary] = useState(false);
   const [drawerUploading, setDrawerUploading] = useState(false);
@@ -122,7 +122,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   // Quick manual photo upload modal
   const [quickUploadVehicleId, setQuickUploadVehicleId] = useState<string>('');
   const [quickUploadModalOpen, setQuickUploadModalOpen] = useState(false);
-  const [quickUploadFile, setQuickUploadFile] = useState<File | null>(null);
+  const [quickUploadFiles, setQuickUploadFiles] = useState<File[]>([]);
   const [quickUploadUrl, setQuickUploadUrl] = useState('');
   const [quickUploadMode, setQuickUploadMode] = useState<'file' | 'url'>('file');
   const [quickUploadPrimary, setQuickUploadPrimary] = useState(true);
@@ -335,7 +335,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     setDrawerVehicle({ ...v });
     setDrawerTab(tab);
     setDrawerSaved(false);
-    setDrawerUploadFile(null);
+    setDrawerUploadFiles([]);
     setDrawerUploadUrl('');
 
     // Fetch full vehicle with complete images list
@@ -348,7 +348,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
   const closeDrawer = () => {
     setDrawerVehicle(null);
-    setDrawerUploadFile(null);
+    setDrawerUploadFiles([]);
     setDrawerUploadUrl('');
     setLightboxImg(null);
   };
@@ -401,9 +401,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
   const handleDrawerUploadPhoto = async () => {
     if (!drawerVehicle) return;
-    const payload = drawerUploadMode === 'file' ? drawerUploadFile : drawerUploadUrl.trim();
-    if (!payload) {
-      alert(drawerUploadMode === 'file' ? 'Please choose an image file to upload' : 'Please enter an image URL');
+    const payload = drawerUploadMode === 'file' ? drawerUploadFiles : drawerUploadUrl.trim();
+    if (drawerUploadMode === 'file' ? drawerUploadFiles.length === 0 : !drawerUploadUrl.trim()) {
+      alert(drawerUploadMode === 'file' ? 'Please choose at least one image file to upload' : 'Please enter an image URL');
       return;
     }
     setDrawerUploading(true);
@@ -412,9 +412,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       // Refresh vehicle
       const refreshed = await fetchAdminVehicleById(drawerVehicle.id);
       setDrawerVehicle(refreshed);
-      setDrawerUploadFile(null);
+      setDrawerUploadFiles([]);
       setDrawerUploadUrl('');
       setDrawerUploadPrimary(false);
+      if (drawerPhotoInputRef.current) drawerPhotoInputRef.current.value = '';
       loadVehicles();
       loadStats();
     } catch (err: any) {
@@ -459,9 +460,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setDrawerDragOver(false);
-    const file = e.dataTransfer.files[0];
-    if (file && /image\/(jpeg|jpg|png|webp)/.test(file.type)) {
-      setDrawerUploadFile(file);
+    const validFiles = Array.from(e.dataTransfer.files).filter((file) =>
+      /image\/(jpeg|jpg|png|webp)/.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name)
+    );
+    if (validFiles.length > 0) {
+      setDrawerUploadFiles((prev) => [...prev, ...validFiles].slice(0, 20));
       setDrawerUploadMode('file');
     }
   }, []);
@@ -484,17 +487,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       alert('Please select a vehicle');
       return;
     }
-    const payload = quickUploadMode === 'file' ? quickUploadFile : quickUploadUrl.trim();
-    if (!payload) {
-      alert(quickUploadMode === 'file' ? 'Please choose an image file' : 'Please enter an image URL');
+    if (quickUploadMode === 'file' ? quickUploadFiles.length === 0 : !quickUploadUrl.trim()) {
+      alert(quickUploadMode === 'file' ? 'Please choose at least one image file' : 'Please enter an image URL');
       return;
     }
+    const payload = quickUploadMode === 'file' ? quickUploadFiles : quickUploadUrl.trim();
     setQuickUploading(true);
     try {
       await uploadVehiclePhoto(quickUploadVehicleId, payload, quickUploadPrimary);
-      alert('Photo uploaded and attached successfully!');
+      const count = quickUploadMode === 'file' ? quickUploadFiles.length : 1;
+      alert(`${count} photo${count > 1 ? 's' : ''} uploaded and attached successfully!`);
       setQuickUploadModalOpen(false);
-      setQuickUploadFile(null);
+      setQuickUploadFiles([]);
       setQuickUploadUrl('');
       loadVehicles();
       loadStats();
@@ -541,10 +545,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
       const created = await createAdminVehicle(payload);
 
-      // If a local image file was selected, upload it immediately
-      if (createPhotoMode === 'file' && createPhotoFile) {
+      // If local image file(s) were selected, upload them immediately
+      if (createPhotoMode === 'file' && createPhotoFiles.length > 0) {
         try {
-          await uploadVehiclePhoto(created.id, createPhotoFile, true);
+          await uploadVehiclePhoto(created.id, createPhotoFiles, true);
         } catch (photoErr: any) {
           console.error('Photo upload error after vehicle creation:', photoErr);
         }
@@ -554,12 +558,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       let finalVehicle = created;
       try {
         finalVehicle = await fetchAdminVehicleById(created.id);
-      } catch {}
+      } catch { }
 
       // Reset form
       setNewVehicle(initialNewVehicle);
-      setCreatePhotoFile(null);
+      setCreatePhotoFiles([]);
       setCreatePhotoUrl('');
+      if (createPhotoInputRef.current) createPhotoInputRef.current.value = '';
       setCreateVehicleModalOpen(false);
 
       // Refresh data
@@ -611,7 +616,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
         try {
           const initialStatus = await fetchPhotoImportStatus();
           setPhotoImportStatus(initialStatus);
-        } catch {}
+        } catch { }
       }
     } catch (err: any) {
       alert('Import failed: ' + err.message);
@@ -630,7 +635,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
           loadStats();
           loadVehicles();
         }
-      } catch {}
+      } catch { }
     }, 2000);
     return () => clearInterval(timer);
   }, [photoImportStatus?.inProgress]);
@@ -769,27 +774,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             <nav className="hidden md:flex space-x-1">
               <button
                 onClick={() => setActiveTab('overview')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  activeTab === 'overview' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${activeTab === 'overview' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
+                  }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>Overview</span>
               </button>
               <button
                 onClick={() => setActiveTab('inventory')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  activeTab === 'inventory' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${activeTab === 'inventory' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
+                  }`}
               >
                 <Database className="w-3.5 h-3.5" />
                 <span>Inventory ({stats ? stats.total : '...'})</span>
               </button>
               <button
                 onClick={() => setActiveTab('archive')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  activeTab === 'archive' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${activeTab === 'archive' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
+                  }`}
               >
                 <Archive className="w-3.5 h-3.5 text-amber-300" />
                 <span>Sold Out ({archiveStats.total})</span>
@@ -799,27 +801,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   setActiveTab('import');
                   setImportStep(1);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  activeTab === 'import' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${activeTab === 'import' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
+                  }`}
               >
                 <UploadCloud className="w-3.5 h-3.5" />
                 <span>Excel Studio</span>
               </button>
               <button
                 onClick={() => setActiveTab('enquiries')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  activeTab === 'enquiries' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${activeTab === 'enquiries' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
+                  }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Leads ({enquiries.length})</span>
               </button>
               <button
                 onClick={() => setActiveTab('settings')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  activeTab === 'settings' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${activeTab === 'settings' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800'
+                  }`}
               >
                 <Settings className="w-3.5 h-3.5" />
                 <span>Settings</span>
@@ -861,7 +860,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
       {/* Clean Mobile Dropdown Menu (Styled like Public Portal) */}
       {mobileNavOpen && (
-        <div 
+        <div
           className="md:hidden fixed inset-0 top-14 z-50 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setMobileNavOpen(false)}
         >
@@ -882,9 +881,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => { setActiveTab('overview'); setMobileNavOpen(false); }}
-                className={`flex items-center gap-2 p-3 rounded-2xl text-xs font-bold transition text-left ${
-                  activeTab === 'overview' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
+                className={`flex items-center gap-2 p-3 rounded-2xl text-xs font-bold transition text-left ${activeTab === 'overview' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
               >
                 <LayoutDashboard className="w-4 h-4 shrink-0 text-sky-400" />
                 <span>Overview</span>
@@ -892,9 +890,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => { setActiveTab('inventory'); setMobileNavOpen(false); }}
-                className={`flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition text-left ${
-                  activeTab === 'inventory' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
+                className={`flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition text-left ${activeTab === 'inventory' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <Database className="w-4 h-4 shrink-0 text-sky-400" />
@@ -907,9 +904,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => { setActiveTab('archive'); setMobileNavOpen(false); }}
-                className={`flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition text-left ${
-                  activeTab === 'archive' ? 'bg-amber-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
+                className={`flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition text-left ${activeTab === 'archive' ? 'bg-amber-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <Archive className="w-4 h-4 shrink-0 text-amber-400" />
@@ -922,9 +918,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => { setActiveTab('import'); setImportStep(1); setMobileNavOpen(false); }}
-                className={`flex items-center gap-2 p-3 rounded-2xl text-xs font-bold transition text-left ${
-                  activeTab === 'import' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
+                className={`flex items-center gap-2 p-3 rounded-2xl text-xs font-bold transition text-left ${activeTab === 'import' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
               >
                 <UploadCloud className="w-4 h-4 shrink-0 text-sky-400" />
                 <span>Excel Studio</span>
@@ -932,9 +927,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => { setActiveTab('enquiries'); setMobileNavOpen(false); }}
-                className={`flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition text-left ${
-                  activeTab === 'enquiries' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
+                className={`flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition text-left ${activeTab === 'enquiries' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 shrink-0 text-sky-400" />
@@ -947,9 +941,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => { setActiveTab('settings'); setMobileNavOpen(false); }}
-                className={`flex items-center gap-2 p-3 rounded-2xl text-xs font-bold transition text-left ${
-                  activeTab === 'settings' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
+                className={`flex items-center gap-2 p-3 rounded-2xl text-xs font-bold transition text-left ${activeTab === 'settings' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  }`}
               >
                 <Settings className="w-4 h-4 shrink-0 text-sky-400" />
                 <span>Settings</span>
@@ -1214,9 +1207,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                             </span>
                           )}
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                          e.status === 'new' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'
-                        }`}>
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${e.status === 'new' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'
+                          }`}>
                           {e.status}
                         </span>
                       </div>
@@ -1253,14 +1245,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                             {new Date(h.upload_date).toLocaleDateString()} • by {h.admin_user}
                           </span>
                           <div className="text-[11px] text-slate-600 font-medium mt-1">
-                            Added: <strong className="text-emerald-700">{h.added_records}</strong> • 
-                            Updated: <strong className="text-blue-700">{h.updated_records}</strong> • 
+                            Added: <strong className="text-emerald-700">{h.added_records}</strong> •
+                            Updated: <strong className="text-blue-700">{h.updated_records}</strong> •
                             Failed: <strong className="text-rose-700">{h.failed_records}</strong>
                           </div>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                          h.status === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                        }`}>
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${h.status === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                          }`}>
                           {h.status}
                         </span>
                       </div>
@@ -1324,9 +1315,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="flex border border-slate-200 rounded-xl p-0.5 bg-slate-100 shrink-0">
                     <button
                       onClick={() => setInventoryViewMode('cards')}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                        inventoryViewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                      }`}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${inventoryViewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                        }`}
                       title="Cards View"
                     >
                       <Grid className="w-3.5 h-3.5" />
@@ -1334,9 +1324,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     </button>
                     <button
                       onClick={() => setInventoryViewMode('table')}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                        inventoryViewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                      }`}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${inventoryViewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                        }`}
                       title="Table View"
                     >
                       <List className="w-3.5 h-3.5" />
@@ -1406,196 +1395,193 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </button>
                 </div>
                 <div className="overflow-x-auto scrollbar-thin">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-black text-[10px] tracking-wider">
-                      <th className="py-3.5 px-4">
-                        <div className="flex items-center space-x-1">
-                          <span>Loan No</span>
-                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[9px] uppercase">Excel Key</span>
-                        </div>
-                      </th>
-                      <th className="py-3.5 px-4">Category</th>
-                      <th className="py-3.5 px-4">Registration</th>
-                      <th className="py-3.5 px-4">Make & Model</th>
-                      <th className="py-3.5 px-4">Year</th>
-                      <th className="py-3.5 px-4">Source Price (B&gt;Prices)</th>
-                      <th className="py-3.5 px-4">Public Price</th>
-                      <th className="py-3.5 px-4">Location</th>
-                      <th className="py-3.5 px-4">Publication</th>
-                      <th className="py-3.5 px-4">Availability</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {vehicles.length === 0 ? (
-                      <tr>
-                        <td colSpan={11} className="py-12 text-center text-slate-400">
-                          No vehicle records match query.
-                        </td>
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-black text-[10px] tracking-wider">
+                        <th className="py-3.5 px-4">
+                          <div className="flex items-center space-x-1">
+                            <span>Loan No</span>
+                            <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[9px] uppercase">Excel Key</span>
+                          </div>
+                        </th>
+                        <th className="py-3.5 px-4">Category</th>
+                        <th className="py-3.5 px-4">Registration</th>
+                        <th className="py-3.5 px-4">Make & Model</th>
+                        <th className="py-3.5 px-4">Year</th>
+                        <th className="py-3.5 px-4">Source Price (B&gt;Prices)</th>
+                        <th className="py-3.5 px-4">Public Price</th>
+                        <th className="py-3.5 px-4">Location</th>
+                        <th className="py-3.5 px-4">Publication</th>
+                        <th className="py-3.5 px-4">Availability</th>
+                        <th className="py-3.5 px-4 text-right">Actions</th>
                       </tr>
-                    ) : (
-                      vehicles.map((v) => (
-                        <tr 
-                          key={v.id} 
-                          onClick={() => openDrawer(v, 'details')}
-                          className="hover:bg-blue-50/40 transition group cursor-pointer"
-                        >
-                          <td className="py-3 px-4">
-                            <div className="flex items-center space-x-1.5">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleCopy(v.source_loan_id, v.id);
-                                }}
-                                className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200/80 transition text-xs font-mono font-bold"
-                                title="Click to copy Loan No (Matches LOAN_ID in Excel data)"
-                              >
-                                <span>{v.source_loan_id || 'N/A'}</span>
-                                {copiedId === v.id ? (
-                                  <Check className="w-3 h-3 text-emerald-600" />
-                                ) : (
-                                  <Copy className="w-3 h-3 text-blue-500 opacity-60 hover:opacity-100" />
-                                )}
-                              </button>
-                            </div>
-                            <span className="text-[9px] text-slate-400 font-sans block mt-0.5">Maps to Excel data</span>
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <span className="font-bold text-slate-900">{v.vehicle_category}</span>
-                          </td>
-
-                          <td className="py-3 px-4 font-mono text-slate-600 text-[11px]">
-                            {v.registration_number || <span className="text-slate-400">Unregistered</span>}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <strong className="text-slate-900 block text-xs">{v.make} {v.model}</strong>
-                            <span className="text-slate-400 text-[10px] truncate max-w-[140px] block">{v.original_vehicle_description}</span>
-                          </td>
-
-                          <td className="py-3 px-4 font-semibold text-slate-700">
-                            {v.manufacturing_year}
-                          </td>
-
-                          <td className="py-3 px-4 font-mono text-slate-500">
-                            {formatPrice(v.source_price)}
-                          </td>
-
-                          <td className="py-3 px-4 font-mono font-bold text-blue-700 text-sm">
-                            {formatPrice(v.public_listing_price)}
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-600 text-[11px]">
-                            <div className="font-semibold text-slate-800">{v.branch_location}</div>
-                            {v.yard_name && <div className="text-slate-400 text-[10px]">{v.yard_name}</div>}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleQuickTogglePublish(v);
-                              }}
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider transition ${
-                                v.publication_status === 'published'
-                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                  : v.publication_status === 'pending_review'
-                                  ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
-                                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                              }`}
-                              title="Click to toggle publish status"
-                            >
-                              {v.publication_status === 'published' ? '● Published' : v.publication_status}
-                            </button>
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleQuickToggleSold(v);
-                              }}
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider transition ${
-                                v.availability_status === 'available'
-                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                  : v.availability_status === 'reserved'
-                                  ? 'bg-purple-100 text-purple-800 hover:bg-purple-200'
-                                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                              }`}
-                              title="Click to toggle sold status"
-                            >
-                              {v.availability_status}
-                            </button>
-                          </td>
-
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end space-x-1">
-                              {/* Manage Photos button */}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openDrawer(v, 'photos');
-                                }}
-                                className="relative p-2 rounded-xl text-sky-600 hover:text-sky-700 hover:bg-sky-50 transition"
-                                title="Manage Photos & Upload"
-                              >
-                                <Images className="w-4 h-4" />
-                                {v.images && v.images.length > 0 && (
-                                  <span className="absolute -top-1 -right-1 bg-sky-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
-                                    {v.images.length}
-                                  </span>
-                                )}
-                              </button>
-
-                              {/* Edit Full Listing */}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openDrawer(v, 'details');
-                                }}
-                                className="p-2 rounded-xl text-blue-600 hover:text-blue-700 hover:bg-blue-50 transition"
-                                title="Edit Vehicle Details"
-                              >
-                                <Edit3 className="w-4 h-4" />
-                              </button>
-
-                              {/* Internal details inspection */}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openDrawer(v, 'internal');
-                                }}
-                                className="p-2 rounded-xl text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 transition"
-                                title="View Private Internal Confidential Data"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </button>
-
-                              {/* Delete Vehicle */}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDeleteVehicle(v.id, `${v.make} ${v.model}`);
-                                }}
-                                className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition"
-                                title="Delete Vehicle Record"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {vehicles.length === 0 ? (
+                        <tr>
+                          <td colSpan={11} className="py-12 text-center text-slate-400">
+                            No vehicle records match query.
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      ) : (
+                        vehicles.map((v) => (
+                          <tr
+                            key={v.id}
+                            onClick={() => openDrawer(v, 'details')}
+                            className="hover:bg-blue-50/40 transition group cursor-pointer"
+                          >
+                            <td className="py-3 px-4">
+                              <div className="flex items-center space-x-1.5">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCopy(v.source_loan_id, v.id);
+                                  }}
+                                  className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200/80 transition text-xs font-mono font-bold"
+                                  title="Click to copy Loan No (Matches LOAN_ID in Excel data)"
+                                >
+                                  <span>{v.source_loan_id || 'N/A'}</span>
+                                  {copiedId === v.id ? (
+                                    <Check className="w-3 h-3 text-emerald-600" />
+                                  ) : (
+                                    <Copy className="w-3 h-3 text-blue-500 opacity-60 hover:opacity-100" />
+                                  )}
+                                </button>
+                              </div>
+                              <span className="text-[9px] text-slate-400 font-sans block mt-0.5">Maps to Excel data</span>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <span className="font-bold text-slate-900">{v.vehicle_category}</span>
+                            </td>
+
+                            <td className="py-3 px-4 font-mono text-slate-600 text-[11px]">
+                              {v.registration_number || <span className="text-slate-400">Unregistered</span>}
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <strong className="text-slate-900 block text-xs">{v.make} {v.model}</strong>
+                              <span className="text-slate-400 text-[10px] truncate max-w-[140px] block">{v.original_vehicle_description}</span>
+                            </td>
+
+                            <td className="py-3 px-4 font-semibold text-slate-700">
+                              {v.manufacturing_year}
+                            </td>
+
+                            <td className="py-3 px-4 font-mono text-slate-500">
+                              {formatPrice(v.source_price)}
+                            </td>
+
+                            <td className="py-3 px-4 font-mono font-bold text-blue-700 text-sm">
+                              {formatPrice(v.public_listing_price)}
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-600 text-[11px]">
+                              <div className="font-semibold text-slate-800">{v.branch_location}</div>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleQuickTogglePublish(v);
+                                }}
+                                className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider transition ${v.publication_status === 'published'
+                                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                    : v.publication_status === 'pending_review'
+                                      ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                  }`}
+                                title="Click to toggle publish status"
+                              >
+                                {v.publication_status === 'published' ? '● Published' : v.publication_status}
+                              </button>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleQuickToggleSold(v);
+                                }}
+                                className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider transition ${v.availability_status === 'available'
+                                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                    : v.availability_status === 'reserved'
+                                      ? 'bg-purple-100 text-purple-800 hover:bg-purple-200'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                  }`}
+                                title="Click to toggle sold status"
+                              >
+                                {v.availability_status}
+                              </button>
+                            </td>
+
+                            <td className="py-3 px-4 text-right">
+                              <div className="flex items-center justify-end space-x-1">
+                                {/* Manage Photos button */}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openDrawer(v, 'photos');
+                                  }}
+                                  className="relative p-2 rounded-xl text-sky-600 hover:text-sky-700 hover:bg-sky-50 transition"
+                                  title="Manage Photos & Upload"
+                                >
+                                  <Images className="w-4 h-4" />
+                                  {v.images && v.images.length > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-sky-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
+                                      {v.images.length}
+                                    </span>
+                                  )}
+                                </button>
+
+                                {/* Edit Full Listing */}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openDrawer(v, 'details');
+                                  }}
+                                  className="p-2 rounded-xl text-blue-600 hover:text-blue-700 hover:bg-blue-50 transition"
+                                  title="Edit Vehicle Details"
+                                >
+                                  <Edit3 className="w-4 h-4" />
+                                </button>
+
+                                {/* Internal details inspection */}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openDrawer(v, 'internal');
+                                  }}
+                                  className="p-2 rounded-xl text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 transition"
+                                  title="View Private Internal Confidential Data"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </button>
+
+                                {/* Delete Vehicle */}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteVehicle(v.id, `${v.make} ${v.model}`);
+                                  }}
+                                  className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition"
+                                  title="Delete Vehicle Record"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          ) : (
-            /* RESPONSIVE CARDS VIEW (Optimized for Mobile/Tablet) */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            ) : (
+              /* RESPONSIVE CARDS VIEW (Optimized for Mobile/Tablet) */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                 {vehicles.length === 0 ? (
                   <div className="col-span-full py-12 text-center text-slate-400 bg-white rounded-3xl border border-slate-200">
                     No vehicle records match query.
@@ -1625,14 +1611,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                           </div>
                         )}
                         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                            v.publication_status === 'published' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
-                          }`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${v.publication_status === 'published' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
+                            }`}>
                             {v.publication_status}
                           </span>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                            v.availability_status === 'available' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-white'
-                          }`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${v.availability_status === 'available' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-white'
+                            }`}>
                             {v.availability_status}
                           </span>
                         </div>
@@ -1662,7 +1646,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                           <div className="mt-2 text-xs text-slate-500 space-y-0.5">
                             <div>Loan No (Excel): <strong className="text-blue-700 font-mono font-bold">{v.source_loan_id || 'N/A'}</strong></div>
                             <div>Branch: <strong className="text-slate-700">{v.branch_location}</strong></div>
-                            {v.yard_name && <div>Yard: <span className="text-slate-600">{v.yard_name}</span></div>}
                           </div>
                         </div>
 
@@ -1748,9 +1731,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 <div className="flex border border-slate-200 rounded-xl p-0.5 bg-slate-100 shrink-0">
                   <button
                     onClick={() => setArchiveViewMode('cards')}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                      archiveViewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${archiveViewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                      }`}
                     title="Cards View"
                   >
                     <Grid className="w-3.5 h-3.5" />
@@ -1758,9 +1740,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </button>
                   <button
                     onClick={() => setArchiveViewMode('table')}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                      archiveViewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${archiveViewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                      }`}
                     title="Table View"
                   >
                     <List className="w-3.5 h-3.5" />
@@ -1915,196 +1896,194 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </button>
                 </div>
                 <div className="overflow-x-auto scrollbar-thin">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-black text-[10px] tracking-wider">
-                      <th className="py-3.5 px-4">Action</th>
-                      <th className="py-3.5 px-4">Date & Time</th>
-                      <th className="py-3.5 px-4">Month / Year</th>
-                      <th className="py-3.5 px-4">
-                        <div className="flex items-center space-x-1">
-                          <span>Loan No</span>
-                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[9px] uppercase">Excel Key</span>
-                        </div>
-                      </th>
-                      <th className="py-3.5 px-4">Registration</th>
-                      <th className="py-3.5 px-4">Category</th>
-                      <th className="py-3.5 px-4">Make & Model</th>
-                      <th className="py-3.5 px-4">Location & Yard</th>
-                      <th className="py-3.5 px-4">Customer Name</th>
-                      <th className="py-3.5 px-4">Final / Sold Price</th>
-                      <th className="py-3.5 px-4">Remarks / Notes</th>
-                      <th className="py-3.5 px-4">Admin</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {archiveRecords.length === 0 ? (
-                      <tr>
-                        <td colSpan={12} className="py-14 text-center text-slate-400">
-                          <Archive className="w-10 h-10 mx-auto text-slate-300 mb-2" />
-                          <strong className="block text-slate-700 text-sm">No archive records match this filter</strong>
-                          <p className="text-xs text-slate-400 mt-0.5">
-                            Try selecting "All Months" or "All Years" to view historical sold and deleted vehicles.
-                          </p>
-                        </td>
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-black text-[10px] tracking-wider">
+                        <th className="py-3.5 px-4">Action</th>
+                        <th className="py-3.5 px-4">Date & Time</th>
+                        <th className="py-3.5 px-4">Month / Year</th>
+                        <th className="py-3.5 px-4">
+                          <div className="flex items-center space-x-1">
+                            <span>Loan No</span>
+                            <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[9px] uppercase">Excel Key</span>
+                          </div>
+                        </th>
+                        <th className="py-3.5 px-4">Registration</th>
+                        <th className="py-3.5 px-4">Category</th>
+                        <th className="py-3.5 px-4">Make & Model</th>
+                        <th className="py-3.5 px-4">Location & Yard</th>
+                        <th className="py-3.5 px-4">Customer Name</th>
+                        <th className="py-3.5 px-4">Final / Sold Price</th>
+                        <th className="py-3.5 px-4">Remarks / Notes</th>
+                        <th className="py-3.5 px-4">Admin</th>
                       </tr>
-                    ) : (
-                      archiveRecords.map((r) => (
-                        <tr key={r.id} className="hover:bg-amber-50/30 transition">
-                          <td className="py-3 px-4">
-                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                              r.action_type === 'sold'
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300/80'
-                                : 'bg-rose-100 text-rose-800 border border-rose-300/80'
-                            }`}>
-                              {r.action_type === 'sold' ? '● SOLD OUT' : '✕ DELETED'}
-                            </span>
-                          </td>
-
-                          <td className="py-3 px-4 font-mono text-slate-600 text-[11px] whitespace-nowrap">
-                            {r.action_date ? new Date(r.action_date).toLocaleDateString('en-IN', {
-                              day: '2-digit', month: 'short', year: 'numeric'
-                            }) : '—'}
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-700 font-semibold whitespace-nowrap">
-                            {r.action_month_name} {r.action_year}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <button
-                              onClick={() => handleCopy(r.source_loan_id, r.id)}
-                              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-mono text-xs font-bold"
-                              title="Click to copy Loan No"
-                            >
-                              <span>{r.source_loan_id || 'N/A'}</span>
-                              {copiedId === r.id ? (
-                                <Check className="w-3 h-3 text-emerald-600" />
-                              ) : (
-                                <Copy className="w-3 h-3 text-blue-400 opacity-60 hover:opacity-100" />
-                              )}
-                            </button>
-                          </td>
-
-                          <td className="py-3 px-4 font-mono font-bold text-slate-800 text-[11px]">
-                            {r.registration_number || <span className="text-slate-400">Unregistered</span>}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <span className="font-bold text-slate-800">{r.vehicle_category}</span>
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <strong className="text-slate-900 block">{r.make} {r.model}</strong>
-                            <span className="text-slate-400 text-[10px]">{r.manufacturing_year} • {r.variant || 'Standard'}</span>
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-600 text-[11px]">
-                            <div className="font-semibold text-slate-800">{r.branch_location || 'Branch'}</div>
-                            {r.yard_name && <div className="text-slate-400 text-[10px]">{r.yard_name}</div>}
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-700 text-xs font-medium">
-                            {r.internal_customer_name || '—'}
-                          </td>
-
-                          <td className="py-3 px-4 font-mono font-black text-emerald-700 text-sm whitespace-nowrap">
-                            {formatPrice(r.sold_price || r.public_listing_price)}
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-600 text-[11px] max-w-xs truncate" title={r.remarks}>
-                            {r.remarks || '—'}
-                          </td>
-
-                          <td className="py-3 px-4 text-[10px] text-slate-400 font-mono">
-                            {r.admin_user || 'admin'}
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {archiveRecords.length === 0 ? (
+                        <tr>
+                          <td colSpan={12} className="py-14 text-center text-slate-400">
+                            <Archive className="w-10 h-10 mx-auto text-slate-300 mb-2" />
+                            <strong className="block text-slate-700 text-sm">No archive records match this filter</strong>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                              Try selecting "All Months" or "All Years" to view historical sold and deleted vehicles.
+                            </p>
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ) : (
-            /* Archive Cards View (Mobile/Touch-friendly) */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-              {archiveRecords.length === 0 ? (
-                <div className="col-span-full py-12 text-center text-slate-400 bg-white rounded-2xl sm:rounded-3xl border border-slate-200">
-                  <Archive className="w-10 h-10 mx-auto text-slate-300 mb-2" />
-                  <strong className="block text-slate-700 text-sm">No archive records match this filter</strong>
-                  <p className="text-xs text-slate-400 mt-0.5">Try resetting filters to view all historical records.</p>
+                      ) : (
+                        archiveRecords.map((r) => (
+                          <tr key={r.id} className="hover:bg-amber-50/30 transition">
+                            <td className="py-3 px-4">
+                              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${r.action_type === 'sold'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300/80'
+                                  : 'bg-rose-100 text-rose-800 border border-rose-300/80'
+                                }`}>
+                                {r.action_type === 'sold' ? '● SOLD OUT' : '✕ DELETED'}
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-4 font-mono text-slate-600 text-[11px] whitespace-nowrap">
+                              {r.action_date ? new Date(r.action_date).toLocaleDateString('en-IN', {
+                                day: '2-digit', month: 'short', year: 'numeric'
+                              }) : '—'}
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-700 font-semibold whitespace-nowrap">
+                              {r.action_month_name} {r.action_year}
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <button
+                                onClick={() => handleCopy(r.source_loan_id, r.id)}
+                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-mono text-xs font-bold"
+                                title="Click to copy Loan No"
+                              >
+                                <span>{r.source_loan_id || 'N/A'}</span>
+                                {copiedId === r.id ? (
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3 h-3 text-blue-400 opacity-60 hover:opacity-100" />
+                                )}
+                              </button>
+                            </td>
+
+                            <td className="py-3 px-4 font-mono font-bold text-slate-800 text-[11px]">
+                              {r.registration_number || <span className="text-slate-400">Unregistered</span>}
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <span className="font-bold text-slate-800">{r.vehicle_category}</span>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <strong className="text-slate-900 block">{r.make} {r.model}</strong>
+                              <span className="text-slate-400 text-[10px]">{r.manufacturing_year} • {r.variant || 'Standard'}</span>
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-600 text-[11px]">
+                              <div className="font-semibold text-slate-800">{r.branch_location || 'Branch'}</div>
+                              {r.yard_name && <div className="text-slate-400 text-[10px]">{r.yard_name}</div>}
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-700 text-xs font-medium">
+                              {r.internal_customer_name || '—'}
+                            </td>
+
+                            <td className="py-3 px-4 font-mono font-black text-emerald-700 text-sm whitespace-nowrap">
+                              {formatPrice(r.sold_price || r.public_listing_price)}
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-600 text-[11px] max-w-xs truncate" title={r.remarks}>
+                              {r.remarks || '—'}
+                            </td>
+
+                            <td className="py-3 px-4 text-[10px] text-slate-400 font-mono">
+                              {r.admin_user || 'admin'}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
                 </div>
-              ) : (
-                archiveRecords.map((r) => (
-                  <div key={r.id} className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition space-y-3">
-                    <div className="flex justify-between items-start">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                        r.action_type === 'sold'
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300/80'
-                          : 'bg-rose-100 text-rose-800 border border-rose-300/80'
-                      }`}>
-                        {r.action_type === 'sold' ? '● SOLD OUT' : '✕ DELETED'}
-                      </span>
-                      <span className="text-[11px] font-mono text-slate-500 font-semibold">
-                        {r.action_month_name} {r.action_year}
-                      </span>
-                    </div>
-
-                    <div>
-                      <div className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
-                        {r.vehicle_category} • {r.manufacturing_year}
-                      </div>
-                      <h4 className="font-heading font-black text-slate-900 text-base leading-tight mt-0.5">
-                        {r.make} {r.model} {r.variant ? `• ${r.variant}` : ''}
-                      </h4>
-                    </div>
-
-                    <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1 text-xs">
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-500 text-[11px]">Loan No (Excel):</span>
-                        <button
-                          onClick={() => handleCopy(r.source_loan_id, r.id)}
-                          className="inline-flex items-center space-x-1 font-mono font-bold text-blue-700 hover:text-blue-900 text-xs"
-                          title="Click to copy Loan No"
-                        >
-                          <span>{r.source_loan_id || 'N/A'}</span>
-                          {copiedId === r.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 opacity-60" />}
-                        </button>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-500 text-[11px]">Registration:</span>
-                        <span className="font-mono font-bold text-slate-800 text-[11px]">{r.registration_number || 'Unregistered'}</span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-500 text-[11px]">Yard / Location:</span>
-                        <span className="font-semibold text-slate-700 text-right truncate max-w-[150px]">{r.branch_location || r.yard_name || 'Yard'}</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <div>
-                        <span className="text-[10px] text-slate-400 block font-medium">Final Price</span>
-                        <span className="font-mono font-black text-base text-emerald-700">
-                          {formatPrice(r.sold_price || r.public_listing_price)}
+              </div>
+            ) : (
+              /* Archive Cards View (Mobile/Touch-friendly) */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                {archiveRecords.length === 0 ? (
+                  <div className="col-span-full py-12 text-center text-slate-400 bg-white rounded-2xl sm:rounded-3xl border border-slate-200">
+                    <Archive className="w-10 h-10 mx-auto text-slate-300 mb-2" />
+                    <strong className="block text-slate-700 text-sm">No archive records match this filter</strong>
+                    <p className="text-xs text-slate-400 mt-0.5">Try resetting filters to view all historical records.</p>
+                  </div>
+                ) : (
+                  archiveRecords.map((r) => (
+                    <div key={r.id} className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition space-y-3">
+                      <div className="flex justify-between items-start">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${r.action_type === 'sold'
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300/80'
+                            : 'bg-rose-100 text-rose-800 border border-rose-300/80'
+                          }`}>
+                          {r.action_type === 'sold' ? '● SOLD OUT' : '✕ DELETED'}
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-500 font-semibold">
+                          {r.action_month_name} {r.action_year}
                         </span>
                       </div>
-                      <div className="text-right">
-                        <span className="text-[10px] text-slate-400 block">Logged by</span>
-                        <span className="font-mono text-xs font-semibold text-slate-600">{r.admin_user || 'admin'}</span>
-                      </div>
-                    </div>
 
-                    {r.remarks && (
-                      <p className="text-[11px] text-slate-500 italic bg-amber-50/50 p-2 rounded-lg border border-amber-100/60">
-                        "{r.remarks}"
-                      </p>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+                      <div>
+                        <div className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
+                          {r.vehicle_category} • {r.manufacturing_year}
+                        </div>
+                        <h4 className="font-heading font-black text-slate-900 text-base leading-tight mt-0.5">
+                          {r.make} {r.model} {r.variant ? `• ${r.variant}` : ''}
+                        </h4>
+                      </div>
+
+                      <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1 text-xs">
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500 text-[11px]">Loan No (Excel):</span>
+                          <button
+                            onClick={() => handleCopy(r.source_loan_id, r.id)}
+                            className="inline-flex items-center space-x-1 font-mono font-bold text-blue-700 hover:text-blue-900 text-xs"
+                            title="Click to copy Loan No"
+                          >
+                            <span>{r.source_loan_id || 'N/A'}</span>
+                            {copiedId === r.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 opacity-60" />}
+                          </button>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500 text-[11px]">Registration:</span>
+                          <span className="font-mono font-bold text-slate-800 text-[11px]">{r.registration_number || 'Unregistered'}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500 text-[11px]">Yard / Location:</span>
+                          <span className="font-semibold text-slate-700 text-right truncate max-w-[150px]">{r.branch_location || r.yard_name || 'Yard'}</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] text-slate-400 block font-medium">Final Price</span>
+                          <span className="font-mono font-black text-base text-emerald-700">
+                            {formatPrice(r.sold_price || r.public_listing_price)}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-[10px] text-slate-400 block">Logged by</span>
+                          <span className="font-mono text-xs font-semibold text-slate-600">{r.admin_user || 'admin'}</span>
+                        </div>
+                      </div>
+
+                      {r.remarks && (
+                        <p className="text-[11px] text-slate-500 italic bg-amber-50/50 p-2 rounded-lg border border-amber-100/60">
+                          "{r.remarks}"
+                        </p>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -2140,8 +2119,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 </span>
                 <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
                   {[
-                    'LOAN_BRANCH', 'LOAN_ID', 'CUSTOMER_NAME', 'Aging_Days', 'Sold Data', 
-                    'B>Prices', 'LOAN_PRODUCT', 'VehicleNo', 'YOM', 'MAKE&VEHICLE_DESC', 
+                    'LOAN_BRANCH', 'LOAN_ID', 'CUSTOMER_NAME', 'Aging_Days', 'Sold Data',
+                    'B>Prices', 'LOAN_PRODUCT', 'VehicleNo', 'YOM', 'MAKE&VEHICLE_DESC',
                     'CHASIS NUMBER', 'ENGINE_NUMBER', 'PIC', 'Seized On', 'YardContactNo', 'Yard Name'
                   ].map((col) => (
                     <span key={col} className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 flex items-center space-x-1">
@@ -2417,13 +2396,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 </div>
 
                 {photoImportStatus && photoImportStatus.total > 0 && (
-                  <div className={`max-w-lg mx-auto p-4 rounded-2xl border text-left text-xs ${
-                    photoImportStatus.inProgress
+                  <div className={`max-w-lg mx-auto p-4 rounded-2xl border text-left text-xs ${photoImportStatus.inProgress
                       ? 'bg-blue-50 border-blue-200 text-blue-900'
                       : photoImportStatus.failed > 0
                         ? 'bg-amber-50 border-amber-200 text-amber-900'
                         : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  }`}>
+                    }`}>
                     <div className="flex items-center justify-between font-bold mb-1">
                       <span className="flex items-center space-x-2">
                         {photoImportStatus.inProgress && <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" />}
@@ -2504,9 +2482,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 <div className="flex border border-slate-200 rounded-xl p-0.5 bg-slate-100 shrink-0">
                   <button
                     onClick={() => setEnquiriesViewMode('cards')}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                      enquiriesViewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${enquiriesViewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                      }`}
                     title="Cards View"
                   >
                     <Grid className="w-3.5 h-3.5" />
@@ -2514,9 +2491,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </button>
                   <button
                     onClick={() => setEnquiriesViewMode('table')}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                      enquiriesViewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${enquiriesViewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                      }`}
                     title="Table View"
                   >
                     <List className="w-3.5 h-3.5" />
@@ -2592,7 +2568,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                                     <span className="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black tracking-wide">BID</span>
                                     <span className="font-black text-emerald-700 text-sm">{formatPrice(enq.bid_price)}</span>
                                   </div>
-                                  {enq.base_price && (
+                                  {enq.base_price != null && enq.base_price > 0 ? (
                                     <div className="text-[10px] text-slate-500">
                                       Base: <span className="font-semibold text-slate-700">{formatPrice(enq.base_price)}</span>
                                       {enq.bid_price > enq.base_price && (
@@ -2600,6 +2576,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                                           (+{formatPrice(enq.bid_price - enq.base_price)})
                                         </span>
                                       )}
+                                    </div>
+                                  ) : (
+                                    <div className="text-[10px] text-slate-400">
+                                      Asking Price: <span className="font-semibold text-slate-600">NA</span>
                                     </div>
                                   )}
                                 </div>
@@ -2651,9 +2631,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   enquiries.map((enq) => (
                     <div
                       key={enq.id}
-                      className={`bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition space-y-3 ${
-                        enq.bid_price ? 'ring-1 ring-emerald-500/25 bg-gradient-to-b from-emerald-50/20 to-white' : ''
-                      }`}
+                      className={`bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition space-y-3 ${enq.bid_price ? 'ring-1 ring-emerald-500/25 bg-gradient-to-b from-emerald-50/20 to-white' : ''
+                        }`}
                     >
                       <div className="flex justify-between items-start">
                         <div>
@@ -2845,18 +2824,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       Display vehicle registration number publicly on cards and detail page (uncheck to mask)
                     </span>
                   </label>
-
-                  <label className="flex items-center space-x-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={settings.public_show_yard_name}
-                      onChange={(e) => setSettings({ ...settings, public_show_yard_name: e.target.checked })}
-                      className="rounded text-blue-600"
-                    />
-                    <span className="text-slate-800 font-semibold">
-                      Display specific yard name publicly (e.g. "GT Road Logistics Yard")
-                    </span>
-                  </label>
                 </div>
               </div>
             </div>
@@ -2880,23 +2847,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
           <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity" />
 
           {/* Drawer Container */}
-          <div 
+          <div
             className="relative w-full sm:max-w-xl md:max-w-2xl bg-white h-full flex flex-col shadow-2xl overflow-hidden z-10 animate-in slide-in-from-right duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
             <div className="bg-[#071324] text-white p-5 flex items-start justify-between shrink-0 border-b border-slate-800">
               <div className="flex items-center space-x-3.5">
-                <div 
+                <div
                   className="w-16 h-14 rounded-2xl overflow-hidden bg-slate-900 border border-white/10 shrink-0 relative cursor-pointer group flex items-center justify-center"
                   onClick={() => drawerVehicle.primary_image_url && setLightboxImg(drawerVehicle.primary_image_url)}
                   title="Click to view full photo"
                 >
                   {drawerVehicle.primary_image_url ? (
-                    <img 
-                      src={drawerVehicle.primary_image_url} 
-                      alt={drawerVehicle.make} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform" 
+                    <img
+                      src={drawerVehicle.primary_image_url}
+                      alt={drawerVehicle.make}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform"
                     />
                   ) : (
                     <Images className="w-5 h-5 text-slate-500" />
@@ -2922,22 +2889,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     <span className="font-mono text-[11px] font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded-lg border border-slate-700">
                       {drawerVehicle.registration_number || drawerVehicle.source_loan_id || 'No Reg'}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                      drawerVehicle.publication_status === 'published' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
-                    }`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${drawerVehicle.publication_status === 'published' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
+                      }`}>
                       {drawerVehicle.publication_status}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                      drawerVehicle.availability_status === 'available' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-white'
-                    }`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${drawerVehicle.availability_status === 'available' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-white'
+                      }`}>
                       {drawerVehicle.availability_status}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <button 
-                onClick={closeDrawer} 
+              <button
+                onClick={closeDrawer}
                 className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
                 title="Close Drawer"
               >
@@ -2949,11 +2914,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             <div className="flex border-b border-slate-200 shrink-0 bg-slate-50">
               <button
                 onClick={() => setDrawerTab('details')}
-                className={`flex-1 py-3 text-xs font-bold transition flex items-center justify-center space-x-1.5 border-b-2 ${
-                  drawerTab === 'details'
+                className={`flex-1 py-3 text-xs font-bold transition flex items-center justify-center space-x-1.5 border-b-2 ${drawerTab === 'details'
                     ? 'border-blue-600 text-blue-700 bg-white shadow-xs'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Vehicle Details</span>
@@ -2961,11 +2925,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => setDrawerTab('photos')}
-                className={`flex-1 py-3 text-xs font-bold transition flex items-center justify-center space-x-1.5 border-b-2 ${
-                  drawerTab === 'photos'
+                className={`flex-1 py-3 text-xs font-bold transition flex items-center justify-center space-x-1.5 border-b-2 ${drawerTab === 'photos'
                     ? 'border-blue-600 text-blue-700 bg-white shadow-xs'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 <Images className="w-3.5 h-3.5" />
                 <span>Photos ({drawerVehicle.images?.length || 0})</span>
@@ -2973,11 +2936,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               <button
                 onClick={() => setDrawerTab('internal')}
-                className={`flex-1 py-3 text-xs font-bold transition flex items-center justify-center space-x-1.5 border-b-2 ${
-                  drawerTab === 'internal'
+                className={`flex-1 py-3 text-xs font-bold transition flex items-center justify-center space-x-1.5 border-b-2 ${drawerTab === 'internal'
                     ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>Restricted Data</span>
@@ -3240,16 +3202,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {drawerVehicle.images.map((img) => (
-                          <div 
-                            key={img.id} 
-                            className={`group relative rounded-2xl overflow-hidden border-2 bg-slate-900 transition flex flex-col ${
-                              img.is_primary ? 'border-amber-400 shadow-md ring-2 ring-amber-400/20' : 'border-slate-200'
-                            }`}
+                          <div
+                            key={img.id}
+                            className={`group relative rounded-2xl overflow-hidden border-2 bg-slate-900 transition flex flex-col ${img.is_primary ? 'border-amber-400 shadow-md ring-2 ring-amber-400/20' : 'border-slate-200'
+                              }`}
                           >
                             <div className="h-32 w-full relative overflow-hidden">
-                              <img 
-                                src={img.image_url} 
-                                alt="Vehicle photo" 
+                              <img
+                                src={img.image_url}
+                                alt="Vehicle photo"
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 cursor-pointer"
                                 onClick={() => setLightboxImg(img.image_url)}
                               />
@@ -3329,38 +3290,66 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       </div>
                     </div>
 
-                    {/* Mode 1: File Upload (Drag & Drop + Input) */}
+                    {/* Mode 1: File Upload (Drag & Drop + Multi-File Input) */}
                     {drawerUploadMode === 'file' ? (
-                      <div
-                        onDragOver={(e) => { e.preventDefault(); setDrawerDragOver(true); }}
-                        onDragLeave={() => setDrawerDragOver(false)}
-                        onDrop={handleDrop}
-                        className={`p-6 border-2 border-dashed rounded-2xl text-center transition cursor-pointer ${
-                          drawerDragOver ? 'border-blue-500 bg-blue-50/50' : 'border-slate-300 bg-white hover:border-slate-400'
-                        }`}
-                        onClick={() => drawerPhotoInputRef.current?.click()}
-                      >
-                        <input
-                          ref={drawerPhotoInputRef}
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="hidden"
-                          onChange={(e) => {
-                            if (e.target.files && e.target.files[0]) {
-                              setDrawerUploadFile(e.target.files[0]);
-                            }
-                          }}
-                        />
-                        <ImagePlus className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                        {drawerUploadFile ? (
-                          <div>
-                            <p className="font-bold text-slate-900 text-xs">{drawerUploadFile.name}</p>
-                            <p className="text-[11px] text-slate-500">{(drawerUploadFile.size / 1024).toFixed(0)} KB • Ready to upload</p>
-                          </div>
-                        ) : (
-                          <div>
-                            <p className="font-bold text-slate-800 text-xs">Drag and drop photo here or browse</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">Supports JPEG, PNG, WebP up to 10MB</p>
+                      <div className="space-y-2.5">
+                        <div
+                          onDragOver={(e) => { e.preventDefault(); setDrawerDragOver(true); }}
+                          onDragLeave={() => setDrawerDragOver(false)}
+                          onDrop={handleDrop}
+                          className={`p-6 border-2 border-dashed rounded-2xl text-center transition cursor-pointer ${drawerDragOver ? 'border-blue-500 bg-blue-50/50' : 'border-slate-300 bg-white hover:border-slate-400'
+                            }`}
+                          onClick={() => drawerPhotoInputRef.current?.click()}
+                        >
+                          <input
+                            ref={drawerPhotoInputRef}
+                            type="file"
+                            multiple
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={(e) => {
+                              if (e.target.files && e.target.files.length > 0) {
+                                const picked = Array.from(e.target.files);
+                                setDrawerUploadFiles((prev) => [...prev, ...picked].slice(0, 20));
+                                e.target.value = '';
+                              }
+                            }}
+                          />
+                          <ImagePlus className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+                          {drawerUploadFiles.length > 0 ? (
+                            <div>
+                              <p className="font-bold text-slate-900 text-xs">
+                                {drawerUploadFiles.length} photo{drawerUploadFiles.length > 1 ? 's' : ''} selected
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                {(drawerUploadFiles.reduce((s, f) => s + f.size, 0) / 1024).toFixed(0)} KB total • Click to add more
+                              </p>
+                            </div>
+                          ) : (
+                            <div>
+                              <p className="font-bold text-slate-800 text-xs">Drag and drop photos here or browse</p>
+                              <p className="text-[10px] text-slate-400 mt-0.5">Select multiple photos at once • JPEG, PNG, WebP up to 10MB each</p>
+                            </div>
+                          )}
+                        </div>
+
+                        {drawerUploadFiles.length > 0 && (
+                          <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5 max-h-36 overflow-y-auto">
+                            {drawerUploadFiles.map((file, idx) => (
+                              <div key={`${file.name}-${idx}`} className="flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-xl">
+                                <span className="truncate font-semibold text-slate-800 flex-1 pr-2">
+                                  {idx + 1}. {file.name} <span className="text-slate-400 font-normal">({(file.size / 1024).toFixed(0)} KB)</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setDrawerUploadFiles((prev) => prev.filter((_, i) => i !== idx))}
+                                  className="text-slate-400 hover:text-rose-600 p-0.5"
+                                  title="Remove file"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
@@ -3395,16 +3384,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
                       <button
                         type="button"
-                        disabled={drawerUploading || (drawerUploadMode === 'file' ? !drawerUploadFile : !drawerUploadUrl.trim())}
+                        disabled={drawerUploading || (drawerUploadMode === 'file' ? drawerUploadFiles.length === 0 : !drawerUploadUrl.trim())}
                         onClick={handleDrawerUploadPhoto}
                         className="btn-shine px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow flex items-center justify-center space-x-2 transition disabled:opacity-50"
                       >
                         {drawerUploading ? (
-                          <span>Uploading Photo...</span>
+                          <span>Uploading Photo{drawerUploadFiles.length > 1 ? 's' : ''}...</span>
                         ) : (
                           <>
                             <UploadCloud className="w-4 h-4" />
-                            <span>Upload & Attach Photo</span>
+                            <span>
+                              {drawerUploadMode === 'file' && drawerUploadFiles.length > 1
+                                ? `Upload & Attach ${drawerUploadFiles.length} Photos`
+                                : 'Upload & Attach Photo'}
+                            </span>
                           </>
                         )}
                       </button>
@@ -3504,8 +3497,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </p>
                 </div>
               </div>
-              <button 
-                onClick={() => setCreateVehicleModalOpen(false)} 
+              <button
+                onClick={() => setCreateVehicleModalOpen(false)}
                 className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
               >
                 <X className="w-5 h-5" />
@@ -3782,16 +3775,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       <input
                         ref={createPhotoInputRef}
                         type="file"
+                        multiple
                         accept="image/jpeg,image/png,image/webp"
                         onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            setCreatePhotoFile(e.target.files[0]);
+                          if (e.target.files && e.target.files.length > 0) {
+                            setCreatePhotoFiles(Array.from(e.target.files).slice(0, 20));
                           }
                         }}
                         className="w-full p-2.5 border rounded-xl text-xs bg-white"
                       />
                       <span className="text-[10px] text-slate-400 mt-1 block">
-                        Supports JPEG, PNG, or WebP up to 10MB. (Additional photos can be added anytime in inventory).
+                        You can select multiple photos at once (JPEG, PNG, or WebP up to 10MB each).
                       </span>
                     </div>
                   ) : (
@@ -3807,23 +3801,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   )}
 
                   {/* Photo Preview if selected */}
-                  {createPhotoMode === 'file' && createPhotoFile && (
-                    <div className="flex items-center space-x-3 p-2 bg-emerald-50 rounded-xl border border-emerald-200">
-                      <div className="w-12 h-12 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+                  {createPhotoMode === 'file' && createPhotoFiles.length > 0 && (
+                    <div className="flex items-center space-x-3 p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
+                      <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
                         <Check className="w-5 h-5 text-emerald-700" />
                       </div>
-                      <div className="text-xs truncate">
-                        <strong className="text-emerald-900 block truncate">{createPhotoFile.name}</strong>
-                        <span className="text-[10px] text-emerald-700">{(createPhotoFile.size / 1024).toFixed(0)} KB ready for upload</span>
+                      <div className="text-xs truncate flex-1">
+                        <strong className="text-emerald-900 block truncate">
+                          {createPhotoFiles.length} photo{createPhotoFiles.length > 1 ? 's' : ''} ready: {createPhotoFiles.map(f => f.name).join(', ')}
+                        </strong>
+                        <span className="text-[10px] text-emerald-700">
+                          {(createPhotoFiles.reduce((s, f) => s + f.size, 0) / 1024).toFixed(0)} KB total ready for upload
+                        </span>
                       </div>
                     </div>
                   )}
 
                   {createPhotoMode === 'url' && createPhotoUrl && (
                     <div className="flex items-center space-x-3 p-2 bg-slate-100 rounded-xl border border-slate-200">
-                      <img 
-                        src={createPhotoUrl} 
-                        alt="Preview" 
+                      <img
+                        src={createPhotoUrl}
+                        alt="Preview"
                         className="w-16 h-12 rounded-lg object-cover bg-slate-200"
                         onError={(e) => (e.currentTarget.style.display = 'none')}
                       />
@@ -4014,20 +4012,42 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               {/* Mode 1: File */}
               {quickUploadMode === 'file' ? (
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Image File</label>
+                <div className="space-y-2">
+                  <label className="font-bold text-slate-700 block mb-1">Image Files (Select One or Multiple)</label>
                   <input
                     type="file"
+                    multiple
                     accept="image/jpeg,image/png,image/webp"
-                    required={quickUploadMode === 'file'}
+                    required={quickUploadMode === 'file' && quickUploadFiles.length === 0}
                     onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                        setQuickUploadFile(e.target.files[0]);
+                      if (e.target.files && e.target.files.length > 0) {
+                        setQuickUploadFiles((prev) => [...prev, ...Array.from(e.target.files!)].slice(0, 20));
+                        e.target.value = '';
                       }
                     }}
                     className="w-full p-2.5 border rounded-2xl text-xs bg-slate-50"
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Supports JPEG, PNG, or WebP up to 10MB.</span>
+                  {quickUploadFiles.length > 0 ? (
+                    <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1 max-h-32 overflow-y-auto">
+                      <div className="text-[11px] font-bold text-blue-900 mb-1">
+                        {quickUploadFiles.length} photo{quickUploadFiles.length > 1 ? 's' : ''} selected:
+                      </div>
+                      {quickUploadFiles.map((f, idx) => (
+                        <div key={`${f.name}-${idx}`} className="flex items-center justify-between text-[11px] text-slate-700 bg-white px-2 py-1 rounded-lg">
+                          <span className="truncate flex-1 pr-2">{idx + 1}. {f.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => setQuickUploadFiles((prev) => prev.filter((_, i) => i !== idx))}
+                            className="text-slate-400 hover:text-rose-600"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-[10px] text-slate-400 mt-1 block">Supports selecting multiple JPEG, PNG, or WebP files (up to 10MB each).</span>
+                  )}
                 </div>
               ) : (
                 /* Mode 2: URL */
@@ -4067,7 +4087,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   disabled={quickUploading}
                   className="btn-shine px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow transition disabled:opacity-50"
                 >
-                  {quickUploading ? 'Uploading...' : 'Upload & Attach'}
+                  {quickUploading
+                    ? 'Uploading...'
+                    : quickUploadMode === 'file' && quickUploadFiles.length > 1
+                      ? `Upload & Attach ${quickUploadFiles.length} Photos`
+                      : 'Upload & Attach'}
                 </button>
               </div>
             </form>
@@ -4079,21 +4103,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       {/* MODAL: FULL-SIZE PHOTO LIGHTBOX                            */}
       {/* ========================================================= */}
       {lightboxImg && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in"
           onClick={() => setLightboxImg(null)}
         >
           <div className="relative max-w-4xl max-h-[90vh] w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            <button 
+            <button
               onClick={() => setLightboxImg(null)}
               className="absolute -top-12 right-0 p-2 text-white/80 hover:text-white bg-white/10 rounded-full transition"
               title="Close Preview"
             >
               <X className="w-6 h-6" />
             </button>
-            <img 
-              src={lightboxImg} 
-              alt="Full preview" 
+            <img
+              src={lightboxImg}
+              alt="Full preview"
               className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/20"
             />
           </div>

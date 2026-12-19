@@ -304,7 +304,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate, onOpenEnqu
               </div>
             </div>
             <p className="text-slate-400 text-[12px] leading-relaxed">
-              AutoHub — Certified passenger cars, commercial vehicles, trucks, agricultural tractors, and commercial equipment with direct yard sales.
+              AutoHub — Passenger cars, commercial vehicles, trucks, agricultural tractors, and commercial equipment with open bidding & direct sales.
             </p>
             <div className="flex gap-2">
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-[10px] text-slate-400">

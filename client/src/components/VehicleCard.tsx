@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-  MapPin, ArrowRight, Camera,
-  Eye, Heart, BadgeCheck, Tag, Phone
+  MapPin, Camera,
+  Eye, Heart, BadgeCheck, Gavel, Phone
 } from 'lucide-react';
 import { PublicVehicle, VehicleCategory } from '../types';
 
@@ -149,25 +149,21 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onViewDetails
             </div>
             <div className="text-right">
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-900 border border-blue-500/20">
-                <Tag className="w-3 h-3 text-blue-700" />
-                Direct Sale
+                <Gavel className="w-3 h-3 text-blue-700" />
+                Open for Bids
               </span>
             </div>
           </div>
 
-          {/* Location & Yard Pill */}
+          {/* Branch Location Pill */}
           <div className="mt-3 text-xs text-slate-600 space-y-1">
             <div className="flex items-center gap-1.5 truncate">
               <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span className="font-semibold text-slate-800">{vehicle.branch_location || 'Telangana Yard'}</span>
-              <span className="text-slate-400">•</span>
-              <span className="truncate text-slate-500" title={vehicle.yard_name || 'Designated Yard'}>
-                {vehicle.yard_name || 'Designated Yard'}
-              </span>
+              <span className="font-semibold text-slate-800 truncate">{vehicle.branch_location || 'Telangana'}</span>
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[10px] text-slate-400 font-medium">Yard Contact:</span>
+              <span className="text-[10px] text-slate-400 font-medium">Direct Contact:</span>
               <a
                 href={`tel:${vehicle.yard_contact_number || '9848565877'}`}
                 onClick={(e) => e.stopPropagation()}
@@ -200,8 +196,8 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onViewDetails
             }}
             className="flex-1 h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md transition active:scale-98"
           >
-            <Phone className="w-3.5 h-3.5 text-white" />
-            <span>Contact Yard</span>
+            <Gavel className="w-3.5 h-3.5 text-white" />
+            <span>Place Bid</span>
           </button>
         </div>
       </div>

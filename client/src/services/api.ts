@@ -163,12 +163,18 @@ export const deleteAdminVehicle = async (id: string): Promise<boolean> => {
   return true;
 };
 
-export const uploadVehiclePhoto = async (vehicleId: string, fileOrUrl: File | string, isPrimary: boolean = false): Promise<any> => {
+export const uploadVehiclePhoto = async (
+  vehicleId: string,
+  fileOrFilesOrUrl: File | File[] | string,
+  isPrimary: boolean = false
+): Promise<any> => {
   const formData = new FormData();
-  if (typeof fileOrUrl === 'string') {
-    formData.append('imageUrl', fileOrUrl);
+  if (typeof fileOrFilesOrUrl === 'string') {
+    formData.append('imageUrl', fileOrFilesOrUrl);
+  } else if (Array.isArray(fileOrFilesOrUrl)) {
+    fileOrFilesOrUrl.forEach((f) => formData.append('photos', f));
   } else {
-    formData.append('photo', fileOrUrl);
+    formData.append('photo', fileOrFilesOrUrl);
   }
   formData.append('isPrimary', String(isPrimary));
 
@@ -177,7 +183,10 @@ export const uploadVehiclePhoto = async (vehicleId: string, fileOrUrl: File | st
     headers: { ...authHeaders() },
     body: formData
   });
-  if (!res.ok) throw new Error('Failed to upload photo');
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Failed to upload photo');
+  }
   return res.json();
 };
 

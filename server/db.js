@@ -55,9 +55,9 @@ const DEFAULT_SETTINGS = {
   address: 'AutoHub Pan-India Yard & Branch Network',
   default_price_label: 'Price',
   public_show_registration: true,
-  public_show_yard_name: true,
-  hero_headline: 'Certified Pre-Owned & Commercial Vehicle Inventory',
-  hero_subtext: 'Direct yard purchases and verified inventory powered by AutoHub Marketplace.'
+  public_show_yard_name: false,
+  hero_headline: 'Pre-Owned & Commercial Vehicle Inventory',
+  hero_subtext: 'Direct purchases and open bidding powered by AutoHub Marketplace.'
 };
 
 const DEFAULT_STATUS_MAPPINGS = [
@@ -436,12 +436,16 @@ class AutoHubDatabase {
             }
             console.log(`[AutoHub DB] Synced ${addedImgs} newly extracted vehicle photos (v5)`);
           }
-          this.data.db_version = 5;
+          this.data.db_version = 6;
           changed = true;
         } catch (err) {
           console.error('[AutoHub DB] Failed to sync inventory:', err);
         }
       }
+    }
+    if (!this.data.db_version || this.data.db_version < 6) {
+      this.data.db_version = 6;
+      changed = true;
     }
     if (this.data.settings) {
       if (this.data.settings.phone === '7673982156') {
@@ -450,6 +454,14 @@ class AutoHubDatabase {
       }
       if (this.data.settings.whatsapp_number === '917673982156') {
         this.data.settings.whatsapp_number = '919848565877';
+        changed = true;
+      }
+      if (this.data.settings.public_show_yard_name !== false) {
+        this.data.settings.public_show_yard_name = false;
+        changed = true;
+      }
+      if (typeof this.data.settings.hero_headline === 'string' && /certified/i.test(this.data.settings.hero_headline)) {
+        this.data.settings.hero_headline = this.data.settings.hero_headline.replace(/\bCertified\s+/gi, '').trim();
         changed = true;
       }
     }
@@ -478,6 +490,17 @@ class AutoHubDatabase {
           v.model = v.model.replace(/^_+/, '').trim();
           changed = true;
         }
+        if (typeof v.public_description === 'string') {
+          let cleanedDesc = v.public_description.replace(/\bCertified\s+/gi, '');
+          if (v.yard_name && cleanedDesc.includes(v.yard_name)) {
+            cleanedDesc = cleanedDesc.replace(` / ${v.yard_name}`, '').replace(v.yard_name, '');
+          }
+          cleanedDesc = cleanedDesc.replace(/\s+\/\s+\./g, '.').replace(/\s{2,}/g, ' ').trim();
+          if (cleanedDesc !== v.public_description) {
+            v.public_description = cleanedDesc;
+            changed = true;
+          }
+        }
       }
     }
     if (changed) {
@@ -487,7 +510,7 @@ class AutoHubDatabase {
 
   save() {
     try {
-      const tempFile = `${DB_FILE}.tmp.${Date.now()}`;
+      const tempFile = `${DB_FILE}.tmp.${Date.now()}-${Math.floor(Math.random() * 100000)}`;
       fs.writeFileSync(tempFile, JSON.stringify(this.data, null, 2), 'utf-8');
       fs.renameSync(tempFile, DB_FILE);
     } catch (err) {
@@ -521,7 +544,7 @@ class AutoHubDatabase {
   findAdminByEmail(identifier) {
     if (!identifier) return null;
     const q = String(identifier).toLowerCase().trim();
-    return this.data.admin_users.find(u => 
+    return this.data.admin_users.find(u =>
       (u.email && u.email.toLowerCase() === q) ||
       (u.username && u.username.toLowerCase() === q) ||
       (u.name && u.name.toLowerCase() === q)
@@ -543,7 +566,7 @@ class AutoHubDatabase {
     }
     if (filters.search) {
       const q = filters.search.toLowerCase();
-      list = list.filter(v => 
+      list = list.filter(v =>
         (v.make && v.make.toLowerCase().includes(q)) ||
         (v.model && v.model.toLowerCase().includes(q)) ||
         (v.registration_number && v.registration_number.toLowerCase().includes(q)) ||
@@ -585,7 +608,7 @@ class AutoHubDatabase {
   getPublicVehicles(params = {}) {
     const settings = this.getSettings();
 
-    let list = this.data.vehicles.filter(v => 
+    let list = this.data.vehicles.filter(v =>
       v.publication_status === 'published' &&
       (v.availability_status === 'available' || v.availability_status === 'reserved')
     );
@@ -679,8 +702,8 @@ class AutoHubDatabase {
 
   getPublicVehicleById(id) {
     const settings = this.getSettings();
-    const v = this.data.vehicles.find(item => 
-      item.id === id && 
+    const v = this.data.vehicles.find(item =>
+      item.id === id &&
       item.publication_status === 'published' &&
       (item.availability_status === 'available' || item.availability_status === 'reserved')
     );
@@ -693,8 +716,8 @@ class AutoHubDatabase {
     if (!target) return [];
     const settings = this.getSettings();
 
-    const others = this.data.vehicles.filter(v => 
-      v.id !== vehicleId && 
+    const others = this.data.vehicles.filter(v =>
+      v.id !== vehicleId &&
       v.publication_status === 'published' &&
       (v.availability_status === 'available' || v.availability_status === 'reserved')
     );
@@ -719,8 +742,8 @@ class AutoHubDatabase {
 
   getPublicCategoryCounts() {
     // Only published and available vehicles
-    const publishedVehicles = this.data.vehicles.filter(v => 
-      v.publication_status === 'published' && 
+    const publishedVehicles = this.data.vehicles.filter(v =>
+      v.publication_status === 'published' &&
       (v.availability_status === 'available' || v.availability_status === 'reserved')
     );
 
@@ -765,7 +788,7 @@ class AutoHubDatabase {
       base_price: v.source_price || v.public_listing_price || 0,
       price_label: cleanPriceLabel,
       branch_location: v.branch_location || 'Branch Office',
-      yard_name: settings.public_show_yard_name === false ? null : (v.yard_name || 'Designated Yard'),
+      yard_name: null,
       yard_contact_number: v.internal_yard_contact || v.yard_contact_number || settings.phone || '9848565877',
       chassis_number: v.internal_chassis_number || v.chasis_number || '',
       engine_number: v.internal_engine_number || v.engine_number || '',
@@ -789,7 +812,7 @@ class AutoHubDatabase {
   createVehicle(vehicleData) {
     const id = `veh-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const loanId = vehicleData.source_loan_id?.trim() || `MAN-${Date.now().toString().slice(-6)}`;
-    
+
     const newVehicle = {
       id,
       source_system: 'MANUAL_ENTRY',
@@ -895,7 +918,7 @@ class AutoHubDatabase {
 
     if (filters.search) {
       const q = filters.search.toLowerCase().trim();
-      list = list.filter(r => 
+      list = list.filter(r =>
         (r.source_loan_id && r.source_loan_id.toLowerCase().includes(q)) ||
         (r.registration_number && r.registration_number.toLowerCase().includes(q)) ||
         (r.make && r.make.toLowerCase().includes(q)) ||
@@ -951,7 +974,7 @@ class AutoHubDatabase {
 
     // Check if being marked as sold
     const isNowSold = (updates.availability_status === 'sold' && oldStatus !== 'sold') ||
-                      (updates.source_sale_status && updates.source_sale_status.toLowerCase() === 'sold' && oldSaleStatus?.toLowerCase() !== 'sold');
+      (updates.source_sale_status && updates.source_sale_status.toLowerCase() === 'sold' && oldSaleStatus?.toLowerCase() !== 'sold');
 
     if (isNowSold) {
       this.createArchiveRecord(
@@ -985,7 +1008,7 @@ class AutoHubDatabase {
     const idx = this.data.vehicles.findIndex(v => v.id === id);
     if (idx === -1) return false;
     const vehicle = this.data.vehicles[idx];
-    
+
     // Auto archive before deletion
     this.createArchiveRecord(vehicle, 'deleted', reason, adminUser);
 
