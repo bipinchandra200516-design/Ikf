@@ -298,6 +298,15 @@ export const updateAdminEnquiry = async (
   return res.json();
 };
 
+export const deleteAdminEnquiry = async (id: string): Promise<boolean> => {
+  const res = await fetch(`${API_BASE}/admin/enquiries/${id}`, {
+    method: 'DELETE',
+    headers: { ...authHeaders() }
+  });
+  if (!res.ok) throw new Error('Failed to delete lead');
+  return true;
+};
+
 export const fetchAdminSettings = async (): Promise<DealershipSettings> => {
   const res = await fetch(`${API_BASE}/admin/settings`, {
     headers: { ...authHeaders() }

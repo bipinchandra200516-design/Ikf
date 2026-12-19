@@ -564,6 +564,13 @@ class AutoHubDatabase {
     if (filters.availability_status && filters.availability_status !== 'all') {
       list = list.filter(v => v.availability_status === filters.availability_status);
     }
+    if (filters.photo_status === 'missing') {
+      const vehiclesWithImages = new Set(this.data.vehicle_images.map(img => img.vehicle_id));
+      list = list.filter(v => !vehiclesWithImages.has(v.id));
+    } else if (filters.photo_status === 'with_photos') {
+      const vehiclesWithImages = new Set(this.data.vehicle_images.map(img => img.vehicle_id));
+      list = list.filter(v => vehiclesWithImages.has(v.id));
+    }
     if (filters.search) {
       const q = filters.search.toLowerCase();
       list = list.filter(v =>
@@ -1173,6 +1180,14 @@ class AutoHubDatabase {
     if (admin_notes !== undefined) enq.admin_notes = admin_notes;
     this.save();
     return enq;
+  }
+
+  deleteEnquiry(id) {
+    const idx = this.data.enquiries.findIndex(e => e.id === id);
+    if (idx === -1) return false;
+    this.data.enquiries.splice(idx, 1);
+    this.save();
+    return true;
   }
 
   // --- IMPORT HISTORY ---

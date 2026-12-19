@@ -18,7 +18,7 @@ import {
   fetchDashboardStats, fetchAdminVehicles, fetchAdminVehicleById, updateAdminVehicle,
   createAdminVehicle, deleteAdminVehicle, uploadVehiclePhoto, deleteVehiclePhoto, setPrimaryVehiclePhoto, previewSpreadsheet,
   executeSpreadsheetImport, fetchPhotoImportStatus, PhotoImportStatus, fetchImportHistory, fetchAdminEnquiries,
-  updateAdminEnquiry, fetchAdminSettings, updateAdminSettings,
+  updateAdminEnquiry, deleteAdminEnquiry, fetchAdminSettings, updateAdminSettings,
   fetchStatusMappings, updateStatusMappings,
   fetchArchiveRecords, downloadArchiveExcel, downloadLeadsExcel
 } from '../services/api';
@@ -65,6 +65,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [publicationFilter, setPublicationFilter] = useState('all');
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
+  const [photoFilter, setPhotoFilter] = useState<'all' | 'missing' | 'with_photos'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inventoryViewMode, setInventoryViewMode] = useState<'table' | 'cards'>('cards');
   const [archiveViewMode, setArchiveViewMode] = useState<'table' | 'cards'>('cards');
@@ -238,7 +239,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       search: vehicleSearch,
       category: categoryFilter,
       publication_status: publicationFilter,
-      availability_status: availabilityFilter
+      availability_status: availabilityFilter,
+      photo_status: photoFilter
     })
       .then((res) => setVehicles(res.vehicles))
       .catch((err) => console.error('Vehicles error:', err));
@@ -270,7 +272,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     if (token) {
       loadVehicles();
     }
-  }, [vehicleSearch, categoryFilter, publicationFilter, availabilityFilter]);
+  }, [vehicleSearch, categoryFilter, publicationFilter, availabilityFilter, photoFilter]);
 
   useEffect(() => {
     if (token && (activeTab === 'archive' || activeTab === 'overview')) {
@@ -648,6 +650,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       loadStats();
     } catch (err: any) {
       alert('Failed to update enquiry: ' + err.message);
+    }
+  };
+
+  const handleDeleteEnquiry = async (enq: Enquiry) => {
+    if (!window.confirm(`Delete lead from "${enq.customer_name}" (${enq.phone_number})?\n\nThis cannot be undone.`)) {
+      return;
+    }
+    try {
+      await deleteAdminEnquiry(enq.id);
+      if (editingEnquiry?.id === enq.id) {
+        setEditingEnquiry(null);
+      }
+      loadEnquiries();
+      loadStats();
+    } catch (err: any) {
+      alert('Failed to delete lead: ' + err.message);
     }
   };
 
@@ -1042,7 +1060,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             {/* 8 Stats Metrics Grid */}
             {stats && (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => {
+                    setCategoryFilter('all');
+                    setPublicationFilter('all');
+                    setAvailabilityFilter('all');
+                    setPhotoFilter('all');
+                    setVehicleSearch('');
+                    setActiveTab('inventory');
+                  }}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Total Vehicles
@@ -1052,10 +1080,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-[#0B192C] font-heading mt-1 sm:mt-2">
                     {stats.total}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 sm:mt-1 block truncate">Full database records</span>
+                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 sm:mt-1 block truncate">View all inventory →</span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => {
+                    setCategoryFilter('all');
+                    setPublicationFilter('published');
+                    setAvailabilityFilter('all');
+                    setPhotoFilter('all');
+                    setVehicleSearch('');
+                    setActiveTab('inventory');
+                  }}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Published Live
@@ -1065,10 +1103,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-emerald-600 font-heading mt-1 sm:mt-2">
                     {stats.published}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700 mt-0.5 sm:mt-1 block truncate">Live on website</span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700 mt-0.5 sm:mt-1 block truncate">Live on website →</span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => {
+                    setCategoryFilter('all');
+                    setPublicationFilter('all');
+                    setAvailabilityFilter('available');
+                    setPhotoFilter('all');
+                    setVehicleSearch('');
+                    setActiveTab('inventory');
+                  }}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-sky-300 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Available Stock
@@ -1078,10 +1126,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-sky-600 font-heading mt-1 sm:mt-2">
                     {stats.available}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-sky-700 mt-0.5 sm:mt-1 block truncate">Ready for inspection</span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-sky-700 mt-0.5 sm:mt-1 block truncate">Ready for inspection →</span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => {
+                    setCategoryFilter('all');
+                    setPublicationFilter('pending_review');
+                    setAvailabilityFilter('all');
+                    setPhotoFilter('all');
+                    setVehicleSearch('');
+                    setActiveTab('inventory');
+                  }}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-300 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Pending Review
@@ -1091,10 +1149,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-amber-500 font-heading mt-1 sm:mt-2">
                     {stats.pending_review}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-amber-600 mt-0.5 sm:mt-1 block truncate">Drafts awaiting approval</span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-amber-600 mt-0.5 sm:mt-1 block truncate">Drafts awaiting approval →</span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => {
+                    setCategoryFilter('all');
+                    setPublicationFilter('all');
+                    setAvailabilityFilter('reserved');
+                    setPhotoFilter('all');
+                    setVehicleSearch('');
+                    setActiveTab('inventory');
+                  }}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-purple-300 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Reserved Units
@@ -1104,10 +1172,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-purple-600 font-heading mt-1 sm:mt-2">
                     {stats.reserved}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 sm:mt-1 block truncate">Under booking deposit</span>
+                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 sm:mt-1 block truncate">Under booking deposit →</span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => setActiveTab('archive')}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-400 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Sold Vehicles
@@ -1117,12 +1188,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-slate-700 font-heading mt-1 sm:mt-2">
                     {stats.sold}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 sm:mt-1 block truncate">Archived sales</span>
+                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 sm:mt-1 block truncate">Archived sales →</span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => {
+                    setCategoryFilter('all');
+                    setPublicationFilter('all');
+                    setAvailabilityFilter('all');
+                    setVehicleSearch('');
+                    setPhotoFilter('missing');
+                    setActiveTab('inventory');
+                  }}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-rose-200 shadow-sm hover:shadow-lg hover:border-rose-400 hover:bg-rose-50/30 transition cursor-pointer group"
+                  title="Click to view all vehicles without photos"
+                >
                   <div className="flex justify-between items-start">
-                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider group-hover:text-rose-700">
                       Needs Photos
                     </span>
                     <span className="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -1130,10 +1212,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-rose-500 font-heading mt-1 sm:mt-2">
                     {stats.missing_photos}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-rose-600 mt-0.5 sm:mt-1 block truncate">Flagged for photography</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold text-rose-600 mt-0.5 sm:mt-1 block truncate">
+                    View missing photos →
+                  </span>
                 </div>
 
-                <div className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                <div
+                  onClick={() => setActiveTab('enquiries')}
+                  className="bg-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition cursor-pointer"
+                >
                   <div className="flex justify-between items-start">
                     <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       Customer Leads
@@ -1143,7 +1230,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="text-2xl sm:text-4xl font-black text-blue-700 font-heading mt-1 sm:mt-2">
                     {enquiries.length}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-blue-800 mt-0.5 sm:mt-1 block truncate">Inquiries captured</span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-blue-800 mt-0.5 sm:mt-1 block truncate">View all leads →</span>
                 </div>
               </div>
             )}
@@ -1336,7 +1423,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               </div>
 
               {/* Filters row in responsive grid on mobile */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-2 border-t border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs pt-2 border-t border-slate-100">
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
@@ -1375,7 +1462,39 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <option value="sold">Sold</option>
                   <option value="unavailable">Unavailable</option>
                 </select>
+
+                <select
+                  value={photoFilter}
+                  onChange={(e) => setPhotoFilter(e.target.value as 'all' | 'missing' | 'with_photos')}
+                  className={`p-2.5 border rounded-xl font-semibold text-xs w-full ${
+                    photoFilter === 'missing'
+                      ? 'bg-rose-50 border-rose-300 text-rose-800'
+                      : 'bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  <option value="all">All Photo Statuses</option>
+                  <option value="missing">Needs Photos Only ({stats?.missing_photos ?? 0})</option>
+                  <option value="with_photos">With Photos Only</option>
+                </select>
               </div>
+
+              {photoFilter === 'missing' && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900">
+                  <div className="flex items-center space-x-2">
+                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>
+                      Showing <strong>{vehicles.length}</strong> vehicle{vehicles.length === 1 ? '' : 's'} currently without photos. Click any vehicle card to upload photos.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPhotoFilter('all')}
+                    className="px-3 py-1 rounded-xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 font-bold text-[11px] transition"
+                  >
+                    Show All Vehicles
+                  </button>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 font-medium pt-1">
                 <span>Showing <strong>{vehicles.length}</strong> vehicle records</span>
@@ -2606,12 +2725,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                               {enq.admin_notes || <span className="text-slate-400 italic">No notes</span>}
                             </td>
                             <td className="py-3 px-4 text-right">
-                              <button
-                                onClick={() => setEditingEnquiry({ ...enq })}
-                                className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition"
-                              >
-                                View / Notes
-                              </button>
+                              <div className="inline-flex items-center space-x-1.5">
+                                <button
+                                  onClick={() => setEditingEnquiry({ ...enq })}
+                                  className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition"
+                                >
+                                  View / Notes
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteEnquiry(enq)}
+                                  className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition"
+                                  title="Delete Lead"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))
@@ -2705,17 +2833,26 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                         </p>
                       )}
 
-                      {/* Staff notes & View button */}
+                      {/* Staff notes, View & Delete buttons */}
                       <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                         <span className="text-[11px] text-slate-500 truncate flex-1">
                           {enq.admin_notes ? `Notes: ${enq.admin_notes}` : <span className="italic text-slate-400">No staff notes</span>}
                         </span>
-                        <button
-                          onClick={() => setEditingEnquiry({ ...enq })}
-                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition shrink-0"
-                        >
-                          View / Notes
-                        </button>
+                        <div className="flex items-center space-x-1.5 shrink-0">
+                          <button
+                            onClick={() => setEditingEnquiry({ ...enq })}
+                            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition"
+                          >
+                            View / Notes
+                          </button>
+                          <button
+                            onClick={() => handleDeleteEnquiry(enq)}
+                            className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition"
+                            title="Delete Lead"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))
@@ -4149,7 +4286,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </div>
                   <div className="flex items-baseline space-x-3">
                     <span className="text-2xl font-black text-emerald-700">{formatPrice(editingEnquiry.bid_price)}</span>
-                    {editingEnquiry.base_price && (
+                    {editingEnquiry.base_price != null && editingEnquiry.base_price > 0 ? (
                       <div className="text-[11px] text-slate-600">
                         Base price: <strong className="text-slate-800">{formatPrice(editingEnquiry.base_price)}</strong>
                         {editingEnquiry.bid_price > editingEnquiry.base_price && (
@@ -4158,6 +4295,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                           </span>
                         )}
                       </div>
+                    ) : (
+                      <span className="text-[11px] text-slate-500 font-semibold">Asking Price: NA</span>
                     )}
                   </div>
                   <div className="text-[10px] text-emerald-700 font-semibold">
@@ -4195,21 +4334,31 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-3 border-t">
+              <div className="flex items-center justify-between pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setEditingEnquiry(null)}
-                  className="px-4 py-2 border rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold"
+                  onClick={() => handleDeleteEnquiry(editingEnquiry)}
+                  className="px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold flex items-center space-x-1.5 transition"
                 >
-                  Cancel
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Lead</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleUpdateEnquiry(editingEnquiry, editingEnquiry.status, editingEnquiry.admin_notes)}
-                  className="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-2xl shadow"
-                >
-                  Save Notes
-                </button>
+                <div className="flex space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingEnquiry(null)}
+                    className="px-4 py-2 border rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateEnquiry(editingEnquiry, editingEnquiry.status, editingEnquiry.admin_notes)}
+                    className="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-2xl shadow"
+                  >
+                    Save Notes
+                  </button>
+                </div>
               </div>
             </div>
           </div>

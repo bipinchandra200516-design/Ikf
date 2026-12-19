@@ -847,6 +847,20 @@ app.put('/api/admin/enquiries/:id', authenticateAdmin, (req, res) => {
   }
 });
 
+// Delete an enquiry / bid lead
+app.delete('/api/admin/enquiries/:id', authenticateAdmin, (req, res) => {
+  try {
+    const deleted = db.deleteEnquiry(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Lead / enquiry not found' });
+    }
+    res.json({ success: true, message: 'Lead deleted successfully' });
+  } catch (err) {
+    console.error('Admin enquiry delete error:', err);
+    res.status(500).json({ error: 'Failed to delete lead' });
+  }
+});
+
 // Export enquiries / leads to Excel
 app.get('/api/admin/enquiries/export-excel', authenticateAdmin, (req, res) => {
   try {
